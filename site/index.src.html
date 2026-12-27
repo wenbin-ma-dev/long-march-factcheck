@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="赓续长征 · 史料核查台：输入一句关于长征史的话，逐条对照 17 站馆藏史料，标出问题、给出出处与改写建议；不知道，就明确说不知道。">
+  <meta name="theme-color" content="#1c2620">
+  <title>赓续长征 · 史料核查台</title>
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="赓续长征 · 史料核查台 首页">
+        <span class="brand-seal" aria-hidden="true">核</span>
+        <span class="brand-text">
+          <strong>赓续长征 · 史料核查台</strong>
+          <span>Long March Fact Check</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="topnav">目录</button>
+      <nav class="topnav" id="topnav" aria-label="页面目录">
+        <a href="#workbench">核查工作台</a>
+        <a href="#mutation">谣言变形记</a>
+        <a href="#redteam">红队挑战</a>
+        <a href="#archive">馆藏 17 站</a>
+      </nav>
+      <span class="ai-badge" title="本页规则核查本地运行；在线审稿含 AI 生成内容，请对照原文复核">含AI生成内容</span>
+      <a class="topbar-cta" href="#workbench">开始核查 →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap" id="top">
+      <!-- ========== 首屏 ========== -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="hero-eyebrow">长征史料核查 · 1934—1936</p>
+          <h1 id="hero-title">让每一句长征史，<br>都经得起<em>对账</em>。</h1>
+          <p class="hero-lede">把一句关于长征的话放进来，机器逐条对照 <strong>17 站馆藏史料</strong>，告诉你：<strong>哪一处站不住、史料原文怎么写、应该怎么改</strong>。不知道的，就老老实实说不知道。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#workbench">开始核查 →</a>
+            <a class="btn btn-light" href="#mutation">看它怎么拆谣言</a>
+          </div>
+          <div class="hero-facts">
+            <div class="hero-fact"><b>17 站</b><span>馆藏史料</span></div>
+            <div class="hero-fact"><b>4 级</b><span>核查判断</span></div>
+            <div class="hero-fact"><b>0 编造</b><span>未收录即说未覆盖</span></div>
+          </div>
+        </div>
+        <div class="hero-stage" aria-hidden="true">
+          <div class="hc-back b2"></div>
+          <div class="hc-back"></div>
+          <div class="hero-card">
+            <div class="hc-top"><span>馆藏核查单 · NO. 0015</span><b>待 核</b></div>
+            <div class="hc-title">吴起镇 · 中央红军长征胜利结束</div>
+            <div class="hc-sub">1935.10.19 · 陕北吴起镇</div>
+            <p class="hc-quote">1935年，红军<mark>三大主力</mark>在<mark>吴起镇</mark>会师，长征胜利结束。</p>
+            <div class="hc-note">1935 年 10 月到达吴起镇的是中央红军；红军三大主力会师在 1936 年 10 月，地点是会宁与将台堡。</div>
+            <div class="hc-stamp">与史料<br>不符</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== 工作台 ========== -->
+    <section class="section" id="workbench" aria-labelledby="wb-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">01 / 核查工作台</p>
+            <h2 id="wb-title">把一句话，放上核查台</h2>
+            <p>输入或点选一条说法。规则引擎会先断句、再对照馆藏、标出问题，并给出可以直接改回原文的改写建议。</p>
+          </div>
+          <span class="side-note">本地推理 · 结果即时 · 无需登录</span>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- 输入 -->
+          <div class="panel">
+            <div class="panel-topline">
+              <span class="dot" aria-hidden="true"></span>
+              <span>核查输入</span>
+              <b id="inputState">等待输入</b>
+            </div>
+            <div class="editor">
+              <div class="workbench-toolbar">
+                <div class="tabs" role="tablist" aria-label="筛选示例说法">
+                  <button class="tab" type="button" role="tab" data-kind="all" aria-selected="true">全部</button>
+                  <button class="tab" type="button" role="tab" data-kind="false" aria-selected="false">错稿</button>
+                  <button class="tab" type="button" role="tab" data-kind="true" aria-selected="false">正确稿</button>
+                  <button class="tab" type="button" role="tab" data-kind="unknown" aria-selected="false">未收录</button>
+                </div>
+                <span class="toolbar-meta" id="sampleMeta">6 条示例</span>
+              </div>
+              <div class="editor-head">
+                <h3>要核查的说法</h3>
+                <span id="charCount">0 字</span>
+              </div>
+              <div class="sheet">
+                <textarea id="statement" rows="4" spellcheck="false" aria-label="输入要核查的长征史说法" placeholder="在这里输入一句关于长征史的话……&#10;例如：1935年，红军三大主力在吴起镇会师。">1935年，红军三大主力在吴起镇会师，长征胜利结束。</textarea>
+              </div>
+              <div class="editor-foot">
+                <span class="editor-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 快速核查 · 单句效果最好</span>
+                <div class="editor-actions">
+                  <button class="btn btn-primary btn-sm" id="runBtn" type="button">开始核查 →</button>
+                  <button class="btn btn-ghost btn-sm" id="clearBtn" type="button">清空</button>
+                </div>
+              </div>
+              <div class="samples" id="samples" aria-label="示例说法"></div>
+
+              <div class="ai-review">
+                <div class="ai-review-head">
+                  <p><b>AI 审稿意见</b>（可选）· 再挑一轮逻辑与表述的刺，不改史实判断</p>
+                  <button class="btn btn-ghost btn-sm" id="aiBtn" type="button">请 AI 挑刺</button>
+                </div>
+                <div class="ai-output" id="aiOutput" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 结果 -->
+          <div class="panel result-panel" role="region" aria-labelledby="resultTitle">
+            <div class="panel-topline">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="resultTitle">核查结论</span>
+              <b id="resultMode">等待输入</b>
+            </div>
+            <div class="result-scroll" id="result">
+              <div class="result-empty">
+                <div class="seal-empty" aria-hidden="true">待核</div>
+                <h3>还没有放上核查台</h3>
+                <p>在左边写一句话，或者点一条示例。结果会逐条列出：问题类型、史料原文、修正建议。</p>
+                <div class="empty-steps" aria-hidden="true">
+                  <span>① 断句</span><span>② 对账</span><span>③ 判定</span><span>④ 给依据</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 三原则 -->
+        <div class="principles" aria-label="核查原则">
+          <div class="principle">
+            <div class="principle-no">01</div>
+            <div>
+              <h3>证据先行</h3>
+              <p>每个判断都带档案号、原文与出处链接。不写“据记载”这种没法查的话；<b>能给原文，就不给空话</b>。</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-no">02</div>
+            <div>
+              <h3>四级判断</h3>
+              <p>与馆藏一致、表述需收紧、与史料不符、馆藏未覆盖。不是简单的对错二选一——<b>“差一点”也要说清楚差在哪</b>。</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-no">03</div>
+            <div>
+              <h3>敢于说不知道</h3>
+              <p>馆藏没收录的，明确标记“未覆盖”，绝不编造纠正。<b>拒绝胡判，比多判一条更重要</b>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 谣言变形记 ========== -->
+    <section class="section" id="mutation" aria-labelledby="mut-title">
+      <div class="wrap">
+        <div class="mutation-wrap">
+          <div class="mutation-head">
+            <div>
+              <p class="kicker">02 / 谣言变形记</p>
+              <h3 id="mut-title">一句话，六次转发，怎样变成谣言？</h3>
+              <p>从一句严谨表述出发，每点一次就“转述”一次。看着它一层层丢掉限定、放大主体、颠倒时间，最后变成一句似曾相识的错话。</p>
+            </div>
+            <div class="mutation-readout">
+              <b id="driftTitle">第 1 次转发开始失真</b>
+              <span id="driftDesc">限定丢失：“中央红军”→“红军”</span>
+            </div>
+          </div>
+          <div class="mutation-grid" id="mutationGrid" role="list" aria-label="谣言变形链"></div>
+          <div class="mutation-cta">
+            <p>六步是转述失真的常见路径，不是真实聊天记录。点任意一步，可把它送回工作台看逐条诊断。</p>
+            <button class="btn btn-light btn-sm" id="mutationSend" type="button">把选中的一步送回工作台 ↑</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 红队挑战 ========== -->
+    <section class="section" id="redteam" aria-labelledby="rt-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">03 / 红队挑战</p>
+            <h2 id="rt-title">15 条高仿谣言，它拦得住吗？</h2>
+            <p>这些句子专挑时间、主体、地点、范围、限定词和表述方式下手，每一条都只差一点。逐条点开，看机器是识破还是放过——你也可以把它当成一次“找茬”训练。</p>
+          </div>
+          <span class="side-note">覆盖 6 类失真手法 · 15 条样本</span>
+        </div>
+        <div class="rt-progress" aria-hidden="true">
+          <span>已挑战 <b id="rtDone">0</b> / 15</span>
+          <span class="bar"><i id="rtBar"></i></span>
+          <span id="rtNote">点任意一条开始</span>
+        </div>
+        <div class="redteam-grid" id="redteamGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== 馆藏 17 站 ========== -->
+    <section class="section" id="archive" aria-labelledby="arch-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">04 / 馆藏档案</p>
+            <h2 id="arch-title">十七站，一条不能改写的路</h2>
+            <p>从 1934 年 10 月瑞金出发，到 1936 年 10 月会宁、将台堡会师。每一站都来自公开党史资料；点“带入工作台”，会把该站的严谨表述送进核查台。</p>
+          </div>
+          <span class="side-note">1934.10 瑞金 → 1936.10 会宁 · 将台堡</span>
+        </div>
+        <div class="archive" id="archiveList"></div>
+        <p class="result-footnote">说明：本馆藏聚焦红军长征 17 个关键节点，不是长征史的全部。出处链接指向公开党史资料；如与权威出版物有出入，以权威出版物为准。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div>
+          <h3>赓续长征 · 史料核查台</h3>
+          <p>一台会拒绝、会指路、会认错的核查机器。它的上限不是“什么都能判”，而是“每个判断都拿得出证据，没证据就说没收录”。</p>
+          <p class="f-quote">“实事求是，就是敢于说：这一句，史料不支持。”</p>
+        </div>
+        <div class="footer-links">
+          <span class="f-label">本页导航</span>
+          <a href="#workbench">回到核查工作台 ↑</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>规则引擎本地运行 · 无需登录 · 结果可追溯</span>
+        <span>含AI生成内容：在线审稿由模型生成，须对照馆藏原文人工复核 · 本页为学习与展示用途，历史表述请以权威党史资料为准</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>/*__CORE__*/</script>
+  <script>/*__DATA__*/</script>
+  <script>/*__APP__*/</script>
+  <noscript>
+    <p style="text-align:center;padding:20px;">核查台需要启用 JavaScript 才能工作，请启用后刷新页面。</p>
+  </noscript>
+</body>
+</html>

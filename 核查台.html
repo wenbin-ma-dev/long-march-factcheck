@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="赓续长征 · 史料核查台：输入一句关于长征史的话，逐条对照 17 站馆藏史料，标出问题、给出出处与改写建议；不知道，就明确说不知道。">
+  <meta name="theme-color" content="#1c2620">
+  <title>赓续长征 · 史料核查台</title>
+  <style>/* ============================================================
+   赓续长征 · 史料核查台
+   视觉语言：纸本档案 × 朱砂印泥 × 深墨仪式感
+   ============================================================ */
+
+:root {
+  --paper: #f2ecdd;
+  --paper-hi: #fbf8f0;
+  --paper-lo: #e8dfcb;
+  --ink: #1c2620;
+  --ink-2: #334037;
+  --ink-3: #5c6659;
+  --ink-4: #8a8f80;
+  --line: rgba(28, 38, 32, 0.16);
+  --line-strong: rgba(28, 38, 32, 0.42);
+  --red: #b23228;
+  --red-deep: #8d221b;
+  --red-wash: rgba(178, 50, 40, 0.08);
+  --amber: #a2671b;
+  --amber-wash: rgba(162, 103, 27, 0.1);
+  --green: #2c674c;
+  --green-wash: rgba(44, 103, 76, 0.09);
+  --blue: #2b4a6b;
+  --blue-wash: rgba(43, 74, 107, 0.09);
+  --gold: #c39a58;
+  --gold-soft: #e2c58f;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 18px 40px -28px rgba(28, 38, 32, 0.45);
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", "Consolas", "Courier New", monospace;
+  --radius: 14px;
+  --wrap: 1240px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(28, 38, 32, 0.04) 1px, transparent 1px),
+    radial-gradient(1200px 600px at 85% -10%, rgba(195, 154, 88, 0.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(178, 50, 40, 0.06), transparent 60%);
+  background-size: 4px 4px, auto, auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgba(178, 50, 40, 0.18); }
+
+a { color: var(--red-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--red); }
+
+button, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+
+.skip-link {
+  position: absolute; left: -999px; top: 10px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px;
+}
+.skip-link:focus { left: 16px; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(242, 236, 221, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner { display: flex; align-items: center; gap: 26px; height: 66px; }
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); flex-shrink: 0; }
+.brand-seal {
+  width: 34px; height: 34px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--red); color: #f6ecd8; font-family: var(--serif); font-weight: 900; font-size: 19px;
+  box-shadow: 0 2px 0 var(--red-deep), 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transform: rotate(-3deg);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text strong { font-family: var(--serif); font-size: 19px; letter-spacing: 0.06em; }
+.brand-text span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); text-transform: uppercase; }
+.topnav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.topnav a {
+  color: var(--ink-2); text-decoration: none; font-size: 14px; padding: 8px 12px; border-radius: 8px;
+  transition: background 0.18s, color 0.18s;
+}
+.topnav a:hover { background: rgba(28, 38, 32, 0.07); color: var(--ink); }
+.topbar-cta {
+  font-size: 13px; font-weight: 700; padding: 9px 15px; border-radius: 8px;
+  background: var(--ink); color: var(--paper-hi); text-decoration: none; white-space: nowrap;
+  border: 1px solid var(--ink);
+  transition: transform 0.18s, background 0.18s;
+}
+.topbar-cta:hover { background: var(--red-deep); border-color: var(--red-deep); color: #fff; transform: translateY(-1px); }
+.ai-badge {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+  padding: 5px 9px; border-radius: 999px; color: var(--red-deep);
+  border: 1px solid var(--red-deep); background: rgba(160, 48, 38, 0.07);
+}
+.nav-toggle { display: none; background: none; border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+
+/* ---------- 首屏 ---------- */
+.hero {
+  position: relative; margin-top: 22px; padding: 58px 56px 54px;
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 44px; align-items: center;
+  background: var(--ink); color: #efe7d4;
+  border-radius: 22px; overflow: hidden;
+  box-shadow: 0 40px 80px -50px rgba(20, 28, 23, 0.9);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(rgba(239, 231, 212, 0.05) 1px, transparent 1px) 0 0 / 100% 44px,
+    radial-gradient(700px 380px at 92% 8%, rgba(195, 154, 88, 0.22), transparent 65%),
+    radial-gradient(520px 420px at 4% 100%, rgba(178, 50, 40, 0.26), transparent 70%);
+  mask-image: linear-gradient(180deg, #000 30%, rgba(0, 0, 0, 0.35));
+}
+.hero::after {
+  content: "1934 — 1936"; position: absolute; right: -14px; top: 26px;
+  writing-mode: vertical-rl; font-family: var(--mono); font-size: 11px; letter-spacing: 0.34em;
+  color: rgba(239, 231, 212, 0.28); pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold-soft); margin: 0 0 14px;
+}
+.hero-eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--gold); }
+.hero h1 {
+  margin: 0; font-family: var(--serif); font-weight: 900; font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 1.16; letter-spacing: 0.02em; color: #f6efdf;
+}
+.hero h1 em { font-style: normal; color: var(--gold-soft); position: relative; white-space: nowrap; }
+.hero h1 em::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 7px;
+  background: rgba(178, 50, 40, 0.75); z-index: -1; transform: skewX(-12deg);
+}
+.hero-lede { margin: 20px 0 0; font-size: 16.5px; line-height: 1.9; color: rgba(239, 231, 212, 0.86); max-width: 33em; }
+.hero-lede strong { color: #fff; font-weight: 700; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.hero-facts { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 34px; padding-top: 22px; border-top: 1px solid rgba(239, 231, 212, 0.16); }
+.hero-fact b { display: block; font-family: var(--serif); font-size: 24px; font-weight: 900; color: #f6efdf; line-height: 1.2; }
+.hero-fact span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: rgba(239, 231, 212, 0.55); text-transform: uppercase; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none;
+  border: 1px solid transparent; transition: transform 0.18s, background 0.18s, border-color 0.18s, box-shadow 0.18s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--red); color: #fdf6e8; box-shadow: 0 10px 24px -12px rgba(178, 50, 40, 0.9), 0 1px 0 rgba(255, 255, 255, 0.14) inset; }
+.btn-primary:hover { background: #c43c31; color: #fff; transform: translateY(-1px); }
+.btn-ink { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+.btn-ink:hover { background: #2a3a30; color: #fff; transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn-ghost:hover { border-color: var(--ink); background: rgba(28, 38, 32, 0.05); }
+.btn-light { background: transparent; color: #f1e8d5; border-color: rgba(239, 231, 212, 0.38); }
+.btn-light:hover { border-color: var(--gold-soft); color: #fff; background: rgba(239, 231, 212, 0.07); }
+.btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 8px; }
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* 首屏右侧：叠放的档案卡 */
+.hero-stage { position: relative; min-height: 340px; display: grid; place-items: center; }
+.hero-card {
+  position: relative; width: min(100%, 360px); background: #f7f0e0; color: var(--ink);
+  padding: 24px 24px 22px; border-radius: 6px;
+  box-shadow: 0 30px 50px -28px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(28, 38, 32, 0.12);
+  transform: rotate(1.6deg);
+  background-image: linear-gradient(rgba(28, 38, 32, 0.055) 1px, transparent 1px);
+  background-size: 100% 30px;
+  transition: transform 0.3s;
+}
+.hero-card::before {
+  content: ""; position: absolute; inset: 10px; border: 1px solid rgba(178, 50, 40, 0.28); pointer-events: none;
+}
+.hero-stage:hover .hero-card { transform: rotate(0.4deg) translateY(-4px); }
+.hc-back {
+  position: absolute; width: min(86%, 330px); height: 270px; border-radius: 6px;
+  background: #e7dcc4; transform: rotate(-5deg) translate(-18px, 14px);
+  box-shadow: 0 24px 40px -30px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(28, 38, 32, 0.1);
+}
+.hc-back.b2 { transform: rotate(-10deg) translate(-34px, 28px); background: #d9cbb0; }
+.hc-top { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+.hc-top b { color: var(--red-deep); }
+.hc-title { font-family: var(--serif); font-weight: 900; font-size: 19px; margin: 18px 0 4px; letter-spacing: 0.02em; }
+.hc-sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-bottom: 16px; }
+.hc-quote { position: relative; font-family: var(--serif); font-size: 20px; line-height: 1.7; margin: 0; }
+.hc-quote mark { background: none; color: var(--ink); border-bottom: 2px solid rgba(178, 50, 40, 0.65); padding-bottom: 1px; }
+.hc-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; font-size: 12px; color: #7a3a28; line-height: 1.6; }
+.hc-note::before { content: "↳"; font-family: var(--mono); flex-shrink: 0; }
+.hc-stamp {
+  position: absolute; right: 14px; bottom: -16px; width: 88px; height: 88px; border-radius: 50%;
+  border: 3px solid rgba(178, 50, 40, 0.78); color: rgba(178, 50, 40, 0.86);
+  display: grid; place-items: center; text-align: center; font-family: var(--serif); font-weight: 900;
+  font-size: 15px; line-height: 1.25; letter-spacing: 0.08em; transform: rotate(-12deg);
+  background: rgba(247, 240, 224, 0.72);
+  box-shadow: inset 0 0 0 2px rgba(178, 50, 40, 0.25);
+}
+.hc-stamp::before { content: ""; position: absolute; inset: 5px; border: 1px dashed rgba(178, 50, 40, 0.55); border-radius: 50%; }
+
+/* ---------- 通用区块 ---------- */
+.section { padding: 78px 0 0; scroll-margin-top: 80px; }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.section-head .kicker {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red-deep);
+  display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
+}
+.section-head .kicker::before { content: ""; width: 20px; height: 2px; background: var(--red); }
+.section-head h2 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 3vw, 38px); line-height: 1.25; letter-spacing: 0.01em; }
+.section-head p { margin: 10px 0 0; color: var(--ink-3); max-width: 46em; font-size: 15px; }
+.section-head .side-note { font-family: var(--mono); font-size: 11px; color: var(--ink-4); letter-spacing: 0.08em; white-space: nowrap; }
+
+/* ---------- 工作台 ---------- */
+.workbench-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 20px; align-items: start; }
+.panel {
+  position: relative; background: var(--paper-hi); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.panel-pad { padding: 26px 28px; }
+.panel-topline {
+  display: flex; align-items: center; gap: 10px; padding: 15px 22px; border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3);
+}
+.panel-topline .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(178, 50, 40, 0.14); }
+.panel-topline b { color: var(--ink); font-weight: 700; margin-left: auto; letter-spacing: 0.06em; }
+
+.tabs { display: inline-flex; padding: 4px; gap: 2px; background: rgba(28, 38, 32, 0.06); border-radius: 10px; border: 1px solid var(--line); }
+.tab {
+  border: 0; background: transparent; padding: 9px 17px; border-radius: 7px; font-size: 13.5px; font-weight: 600;
+  color: var(--ink-3); transition: background 0.18s, color 0.18s, box-shadow 0.18s; white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--paper-hi); box-shadow: 0 6px 14px -8px rgba(28, 38, 32, 0.7); }
+.workbench-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-4); letter-spacing: 0.06em; }
+
+.editor { padding: 22px 24px 20px; }
+.editor-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.editor-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.editor-head span { font-family: var(--mono); font-size: 11px; color: var(--ink-4); }
+.sheet {
+  position: relative; border: 1px solid var(--line); border-radius: 10px; background: #fffdf7;
+  background-image: linear-gradient(rgba(28, 38, 32, 0.045) 1px, transparent 1px);
+  background-size: 100% 38px; background-position: 0 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.sheet:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px rgba(178, 50, 40, 0.1); }
+.sheet textarea {
+  display: block; width: 100%; min-height: 168px; resize: vertical; border: 0; outline: 0; background: transparent;
+  padding: 16px 18px; font-family: var(--serif); font-size: 22px; line-height: 38px; font-weight: 600; color: var(--ink);
+  caret-color: var(--red);
+}
+.sheet textarea::placeholder { color: rgba(92, 102, 89, 0.55); font-weight: 400; }
+.editor-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.editor-hint { font-size: 12px; color: var(--ink-4); }
+.editor-hint kbd {
+  font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+  padding: 1px 5px; background: var(--paper-hi);
+}
+.editor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.sample {
+  border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 7px 13px;
+  font-size: 12.5px; color: var(--ink-2); transition: all 0.16s; font-family: var(--sans);
+}
+.sample:hover { border-color: var(--ink); background: rgba(28, 38, 32, 0.05); }
+.sample .s-kind { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; margin-right: 6px; color: var(--ink-4); text-transform: uppercase; }
+.sample.is-wrong .s-kind { color: var(--red); }
+.sample.is-true .s-kind { color: var(--green); }
+.sample.is-unknown .s-kind { color: var(--blue); }
+
+.ai-review { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.ai-review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ai-review-head p { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.ai-review-head p b { color: var(--ink); }
+.ai-output { margin-top: 12px; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.ai-output:empty { display: none; }
+.ai-output .ai-meta { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-4); text-transform: uppercase; margin-bottom: 4px; }
+.ai-output .ai-text { white-space: pre-wrap; }
+.ai-output .ai-text.is-retrieval { font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--ink-3); }
+.ai-output .ai-text.streaming::after { content: "▍"; color: var(--red); animation: blink 1s steps(2) infinite; }
+.ai-output .ai-error { color: var(--amber); }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 核查结果面板 */
+.result-panel { position: sticky; top: 84px; max-height: calc(100vh - 106px); display: flex; flex-direction: column; overflow: hidden; }
+.result-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px 24px; scrollbar-width: thin; scrollbar-color: rgba(28, 38, 32, 0.25) transparent; }
+.result-empty { padding: 44px 10px 40px; text-align: center; color: var(--ink-3); }
+.result-empty .seal-empty {
+  width: 104px; height: 104px; margin: 0 auto 20px; border: 2px dashed var(--line-strong); border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 30px; color: var(--ink-4);
+  transform: rotate(-8deg);
+}
+.result-empty h3 { font-family: var(--serif); margin: 0 0 8px; color: var(--ink); font-size: 19px; }
+.result-empty p { margin: 0 auto; font-size: 13px; max-width: 28em; line-height: 1.8; color: var(--ink-3); }
+.result-empty .empty-steps { display: flex; justify-content: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+.result-empty .empty-steps span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); }
+
+.result-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.verdict-stamp {
+  flex-shrink: 0; width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  font-family: var(--serif); font-weight: 900; font-size: 17px; line-height: 1.2; letter-spacing: 0.04em; transform: rotate(-7deg);
+  border: 3px solid currentColor; position: relative; background: rgba(255, 255, 255, 0.35);
+  animation: stampIn 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.verdict-stamp::before { content: ""; position: absolute; inset: 5px; border: 1px dashed currentColor; border-radius: 50%; opacity: 0.6; }
+.verdict-stamp[data-v="false"] { color: var(--red); }
+.verdict-stamp[data-v="warn"] { color: var(--amber); }
+.verdict-stamp[data-v="true"] { color: var(--green); }
+.verdict-stamp[data-v="unknown"] { color: var(--blue); }
+.verdict-stamp[data-v="mixed"] { color: var(--ink-2); }
+@keyframes stampIn { from { opacity: 0; transform: scale(1.8) rotate(-16deg); } to { opacity: 1; transform: scale(1) rotate(-7deg); } }
+.result-headline { padding-top: 4px; min-width: 0; }
+.result-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--ink-4); text-transform: uppercase; margin: 0 0 4px; }
+.result-verdict-text { font-family: var(--serif); font-weight: 900; font-size: 25px; line-height: 1.3; margin: 0; }
+.result-verdict-text[data-v="false"] { color: var(--red-deep); }
+.result-verdict-text[data-v="warn"] { color: #8a5412; }
+.result-verdict-text[data-v="true"] { color: #23553d; }
+.result-verdict-text[data-v="unknown"] { color: var(--blue); }
+.result-verdict-text[data-v="mixed"] { color: var(--ink-2); }
+.result-quote { font-family: var(--serif); font-size: 16px; line-height: 1.75; margin: 8px 0 0; color: var(--ink-2); border-left: 2px solid var(--line-strong); padding-left: 11px; }
+
+.result-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.result-block > h4 { margin: 0 0 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--ink-3); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.result-block > h4 .count { font-family: var(--mono); font-size: 10px; color: var(--ink-4); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; letter-spacing: 0; }
+
+.problem {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 10px 0;
+  border-bottom: 1px dashed rgba(28, 38, 32, 0.12);
+}
+.problem:last-child { border-bottom: 0; }
+.problem-idx {
+  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-family: var(--mono);
+  font-size: 10px; font-weight: 700; margin-top: 2px; background: var(--red-wash); color: var(--red-deep);
+}
+.problem.soft .problem-idx { background: var(--amber-wash); color: var(--amber); }
+.problem-type {
+  display: inline-block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; padding: 2px 7px;
+  border-radius: 4px; background: var(--red); color: #fdf4e4; margin-bottom: 5px; text-transform: uppercase;
+}
+.problem.soft .problem-type { background: var(--amber); }
+.problem-msg { font-size: 13.5px; line-height: 1.75; color: var(--ink-2); }
+.problem-msg strong { color: var(--ink); }
+.problem-msg .soft-tag { font-family: var(--mono); font-size: 9.5px; color: var(--amber); border: 1px solid rgba(162, 103, 27, 0.4); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+
+.correction-box {
+  position: relative; margin-top: 16px; padding: 18px 20px 16px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(44, 103, 76, 0.08), rgba(44, 103, 76, 0.03));
+  border: 1px solid rgba(44, 103, 76, 0.28); border-left: 4px solid var(--green);
+}
+.correction-box .c-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.correction-box h4 { margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--green); text-transform: uppercase; }
+.correction-text { font-family: var(--serif); font-size: 17.5px; font-weight: 700; line-height: 1.75; margin: 0; color: var(--ink); }
+.correction-note { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
+.correction-box.is-soft { background: var(--amber-wash); border-color: rgba(162, 103, 27, 0.3); border-left-color: var(--amber); }
+.correction-box.is-soft h4 { color: var(--amber); }
+
+.evidence-list { display: flex; flex-direction: column; gap: 9px; }
+.evidence-card {
+  background: #fffdf6; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; transition: border-color 0.18s, transform 0.18s;
+}
+.evidence-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.evidence-no {
+  font-family: var(--serif); font-weight: 900; font-size: 15px; color: var(--red-deep); text-align: center;
+  border-right: 1px solid var(--line); padding-right: 8px; line-height: 1.25;
+}
+.evidence-no small { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; color: var(--ink-4); font-weight: 400; margin-top: 2px; }
+.evidence-main h5 { margin: 0; font-family: var(--serif); font-size: 15.5px; font-weight: 700; line-height: 1.4; }
+.evidence-main h5 span { font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--ink-4); margin-left: 6px; }
+.evidence-main p { margin: 5px 0 0; font-size: 12.5px; line-height: 1.72; color: var(--ink-3); }
+.evidence-src { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 7px; font-family: var(--mono); font-size: 10px; color: var(--ink-4); }
+.evidence-src a { color: var(--red-deep); }
+
+.claim + .claim { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.claim-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+.mini-verdict {
+  flex-shrink: 0; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em; padding: 4px 8px;
+  border-radius: 5px; color: #fff; background: var(--ink-3); margin-top: 3px; white-space: nowrap;
+}
+.mini-verdict[data-v="false"] { background: var(--red); }
+.mini-verdict[data-v="warn"] { background: var(--amber); }
+.mini-verdict[data-v="true"] { background: var(--green); }
+.mini-verdict[data-v="unknown"] { background: var(--blue); }
+.claim-text { margin: 0; font-family: var(--serif); font-size: 15.5px; line-height: 1.72; color: var(--ink); }
+
+.claim-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.claim-chip {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 5px;
+  border: 1px solid var(--line); color: var(--ink-3); background: rgba(255, 255, 255, 0.5);
+}
+.claim-chip::before { content: "§"; opacity: 0.5; margin-right: 3px; }
+
+.unknown-note { font-size: 13.5px; line-height: 1.8; color: var(--ink-2); background: var(--blue-wash); border: 1px dashed rgba(43, 74, 107, 0.35); border-radius: 9px; padding: 12px 14px; }
+.unknown-note b { color: var(--blue); }
+
+.result-footnote { margin-top: 16px; font-size: 11.5px; color: var(--ink-4); line-height: 1.7; }
+.result-footnote code { font-family: var(--mono); font-size: 10px; }
+
+/* ---------- 三原则 ---------- */
+.principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.principle {
+  background: transparent; border-top: 2px solid var(--ink); padding: 18px 4px 4px;
+  display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px;
+}
+.principle-no { font-family: var(--serif); font-weight: 900; font-size: 30px; color: var(--red); line-height: 1; }
+.principle h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 18px; font-weight: 700; }
+.principle p { margin: 0; font-size: 13.5px; line-height: 1.78; color: var(--ink-3); }
+.principle p b { color: var(--ink-2); }
+
+/* ---------- 谣言变形记 ---------- */
+.mutation-wrap { background: var(--ink); color: #ece3cf; border-radius: 20px; padding: 38px 34px 34px; position: relative; overflow: hidden; }
+.mutation-wrap::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(600px 300px at 100% 0%, rgba(195, 154, 88, 0.16), transparent 65%),
+              radial-gradient(500px 260px at 0% 100%, rgba(178, 50, 40, 0.22), transparent 70%);
+}
+.mutation-wrap > * { position: relative; }
+.mutation-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+.mutation-head .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--gold-soft); text-transform: uppercase; margin: 0 0 8px; }
+.mutation-head h3 { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; }
+.mutation-head p { margin: 6px 0 0; font-size: 13.5px; color: rgba(239, 231, 212, 0.68); max-width: 42em; }
+.mutation-readout { font-family: var(--mono); font-size: 11px; color: rgba(239, 231, 212, 0.6); letter-spacing: 0.04em; text-align: right; }
+.mutation-readout b { display: block; color: var(--gold-soft); font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: 0; margin-bottom: 2px; }
+.mutation-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; position: relative; }
+.mutation-grid::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: 15px; height: 1px; background: rgba(239, 231, 212, 0.2);
+}
+.mutation-step {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; text-align: left;
+  background: transparent; border: 0; padding: 0; color: inherit; border-radius: 10px; transition: transform 0.18s;
+}
+.mutation-step:hover { transform: translateY(-3px); }
+.mutation-step:hover .mutation-card { border-color: rgba(226, 197, 143, 0.55); }
+.mutation-dot {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px;
+  background: var(--ink); border: 1px solid rgba(239, 231, 212, 0.35); font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: #efe7d4; position: relative; z-index: 1; transition: all 0.18s;
+}
+.mutation-step[data-verdict="true"] .mutation-dot { border-color: rgba(114, 176, 140, 0.8); color: #9fd4b3; }
+.mutation-step[data-verdict="warn"] .mutation-dot { border-color: #d9a64b; color: #f0c675; background: #3a2c14; }
+.mutation-step[data-verdict="false"] .mutation-dot { border-color: #e07a6c; color: #f4a79c; background: #3a1a15; }
+.mutation-step.is-selected .mutation-dot { background: var(--gold-soft); color: var(--ink); border-color: var(--gold-soft); box-shadow: 0 0 0 4px rgba(226, 197, 143, 0.18); }
+.mutation-card {
+  flex: 1; border: 1px solid rgba(239, 231, 212, 0.15); border-radius: 10px; padding: 13px 13px 12px;
+  background: rgba(255, 255, 255, 0.035); transition: border-color 0.18s, background 0.18s;
+}
+.mutation-step.is-selected .mutation-card { background: rgba(255, 255, 255, 0.08); border-color: var(--gold-soft); }
+.mutation-card .m-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(239, 231, 212, 0.45); margin-bottom: 7px; }
+.mutation-card .m-label b { color: inherit; font-weight: 700; letter-spacing: 0.06em; }
+.mutation-card .m-verdict { padding: 1px 6px; border-radius: 4px; font-size: 9px; letter-spacing: 0.06em; background: rgba(239, 231, 212, 0.1); }
+.mutation-card[data-v="warn"] .m-verdict { background: rgba(217, 166, 75, 0.22); color: #f0c675; }
+.mutation-card[data-v="false"] .m-verdict { background: rgba(224, 122, 108, 0.22); color: #f4a79c; }
+.mutation-card[data-v="true"] .m-verdict { background: rgba(114, 176, 140, 0.18); color: #9fd4b3; }
+.mutation-card p { margin: 0; font-family: var(--serif); font-size: 14.5px; line-height: 1.68; color: #efe8d6; }
+.mutation-effect { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(239, 231, 212, 0.14); font-size: 11.5px; line-height: 1.65; color: rgba(239, 231, 212, 0.62); }
+.mutation-effect b { color: var(--gold-soft); font-weight: 600; }
+.mutation-cta { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(239, 231, 212, 0.12); }
+.mutation-cta p { margin: 0; font-size: 12.5px; color: rgba(239, 231, 212, 0.55); }
+
+/* ---------- 红队挑战 ---------- */
+.redteam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rt-row {
+  display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left;
+  padding: 13px 15px; border: 1px solid var(--line); border-radius: 11px; background: rgba(251, 248, 240, 0.66);
+  transition: border-color 0.16s, background 0.16s, transform 0.16s; width: 100%;
+}
+.rt-row:hover { border-color: var(--ink); background: var(--paper-hi); transform: translateY(-1px); }
+.rt-code { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--red-deep); letter-spacing: 0.04em; }
+.rt-main p { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.6; color: var(--ink); }
+.rt-main .rt-tech { display: inline-block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 3px; }
+.rt-go { font-family: var(--mono); font-size: 10px; color: var(--ink-4); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.rt-go::after { content: "→"; transition: transform 0.16s; }
+.rt-row:hover .rt-go::after { transform: translateX(3px); }
+.rt-row.is-caught { border-color: rgba(44, 103, 76, 0.4); background: rgba(44, 103, 76, 0.055); }
+.rt-row.is-caught .rt-go { color: var(--green); }
+.rt-row.is-caught .rt-go::after { content: "✓"; }
+.rt-row.is-missed { border-color: rgba(178, 50, 40, 0.5); background: var(--red-wash); }
+.rt-row.is-missed .rt-go { color: var(--red); }
+.rt-row.is-missed .rt-go::after { content: "!"; }
+.rt-progress { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.rt-progress .bar { width: 150px; height: 4px; background: rgba(28, 38, 32, 0.1); border-radius: 4px; overflow: hidden; }
+.rt-progress .bar i { display: block; height: 100%; width: 0; background: var(--red); transition: width 0.35s; }
+.rt-progress b { color: var(--red-deep); }
+
+/* ---------- 馆藏时间轴 ---------- */
+.archive { border-top: 1px solid var(--line-strong); }
+.arch-row {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) 200px; gap: 24px; align-items: start;
+  padding: 20px 6px; border-bottom: 1px solid var(--line); position: relative; transition: background 0.18s;
+}
+.arch-row:hover { background: rgba(251, 248, 240, 0.7); }
+.arch-date { font-family: var(--mono); font-size: 12.5px; color: var(--red-deep); font-weight: 700; letter-spacing: 0.02em; padding-top: 3px; }
+.arch-date span { display: block; font-family: var(--sans); font-size: 10.5px; font-weight: 400; color: var(--ink-4); letter-spacing: 0.08em; margin-top: 2px; }
+.arch-main { min-width: 0; }
+.arch-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.arch-title h4 { margin: 0; font-family: var(--serif); font-size: 18.5px; font-weight: 700; }
+.arch-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--ink-4); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.arch-story { margin: 0; font-size: 13px; line-height: 1.78; color: var(--ink-3); }
+.arch-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.arch-src { font-family: var(--mono); font-size: 9.5px; color: var(--ink-4); text-align: right; line-height: 1.5; }
+.arch-src a { color: var(--ink-3); }
+.arch-btn { white-space: nowrap; }
+
+/* ---------- 页脚 ---------- */
+.footer { margin-top: 86px; background: var(--ink); color: #d9d1be; padding: 46px 0 30px; position: relative; overflow: hidden; }
+.footer::before { content: ""; position: absolute; inset: 0; background: radial-gradient(700px 300px at 85% 0%, rgba(195, 154, 88, 0.13), transparent 60%), radial-gradient(500px 300px at 0% 100%, rgba(178, 50, 40, 0.18), transparent 70%); pointer-events: none; }
+.footer-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 40px; }
+.footer h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 24px; font-weight: 900; color: #f3ecda; }
+.footer p { margin: 0 0 8px; font-size: 13px; line-height: 1.85; color: rgba(239, 231, 212, 0.66); max-width: 46em; }
+.footer .f-quote { font-family: var(--serif); font-size: 17px; color: var(--gold-soft); margin-top: 14px; }
+.footer-links { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.footer-links a { color: #efe7d4; text-decoration: none; font-size: 13.5px; border-bottom: 1px solid transparent; transition: border-color 0.16s, color 0.16s; }
+.footer-links a:hover { color: var(--gold-soft); border-color: var(--gold-soft); }
+.footer-links .f-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: rgba(239, 231, 212, 0.4); text-transform: uppercase; margin-bottom: 4px; }
+.footer-bottom { position: relative; margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(239, 231, 212, 0.14); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: rgba(239, 231, 212, 0.42); }
+
+/* ---------- 浮动提示 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); z-index: 80;
+  background: var(--ink); color: var(--paper-hi); padding: 11px 20px; border-radius: 999px; font-size: 13px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6); opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s;
+  max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  .hero { padding: 46px 40px; gap: 30px; }
+  .workbench-grid { grid-template-columns: 1fr; }
+  .result-panel { position: static; max-height: none; }
+  .result-scroll { overflow: visible; }
+  .mutation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
+  .mutation-grid::before { display: none; }
+  .principles { grid-template-columns: 1fr; gap: 4px; }
+  .principle { padding: 16px 4px; }
+  .arch-row { grid-template-columns: 84px minmax(0, 1fr) 170px; gap: 16px; }
+}
+@media (max-width: 820px) {
+  .wrap { padding: 0 18px; }
+  .topnav {
+    display: none; position: absolute; top: 66px; left: 0; right: 0; background: var(--paper-hi);
+    border-bottom: 1px solid var(--line); padding: 10px 18px; flex-direction: column; align-items: stretch; gap: 2px;
+    box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.4); margin: 0;
+  }
+  .topnav.is-open { display: flex; }
+  .topnav a { padding: 10px 12px; }
+  .topbar-inner { gap: 12px; position: relative; }
+  .nav-toggle { display: inline-flex; align-items: center; margin-left: auto; }
+  .topbar-cta { display: none; }
+  .ai-badge { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 36px 26px 40px; margin-top: 14px; border-radius: 18px; }
+  .hero-stage { min-height: 290px; margin-top: 10px; }
+  .hero-card { max-width: 320px; }
+  .hero::after { display: none; }
+  .section { padding-top: 56px; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .section-head .side-note { white-space: normal; }
+  .redteam-grid { grid-template-columns: 1fr; }
+  .mutation-wrap { padding: 28px 20px 26px; border-radius: 16px; }
+  .mutation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arch-row { grid-template-columns: 70px minmax(0, 1fr); gap: 12px; padding: 16px 2px; }
+  .arch-side { grid-column: 2; align-items: flex-start; }
+  .arch-src { text-align: left; }
+  .footer-inner { grid-template-columns: 1fr; gap: 26px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 15px; }
+  .hero h1 { font-size: 31px; }
+  .hero-facts { gap: 18px; }
+  .hero-fact b { font-size: 21px; }
+  .hero-card { padding: 20px 18px 18px; }
+  .hc-quote { font-size: 18px; }
+  .workbench-toolbar { align-items: flex-start; flex-direction: column; }
+  .tabs { width: 100%; }
+  .tab { flex: 1; padding: 9px 8px; font-size: 12.5px; }
+  .editor { padding: 18px 16px; }
+  .result-scroll { padding: 18px 16px; }
+  .sheet textarea { font-size: 19px; padding: 13px 14px; line-height: 34px; min-height: 150px; }
+  .editor-actions { width: 100%; }
+  .editor-actions .btn { flex: 1; }
+  .verdict-stamp { width: 72px; height: 72px; font-size: 14.5px; }
+  .result-verdict-text { font-size: 21px; }
+  .problem { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+  .mutation-grid { grid-template-columns: 1fr; }
+  .mutation-card p { font-size: 14px; }
+  .rt-row { grid-template-columns: 40px minmax(0, 1fr); }
+  .rt-go { display: none; }
+  .arch-row { grid-template-columns: 1fr; }
+  .arch-date { padding-top: 0; }
+  .arch-date span { display: inline; margin-left: 8px; }
+  .arch-side { grid-column: 1; }
+  .hero-stage { min-height: 260px; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="赓续长征 · 史料核查台 首页">
+        <span class="brand-seal" aria-hidden="true">核</span>
+        <span class="brand-text">
+          <strong>赓续长征 · 史料核查台</strong>
+          <span>Long March Fact Check</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="topnav">目录</button>
+      <nav class="topnav" id="topnav" aria-label="页面目录">
+        <a href="#workbench">核查工作台</a>
+        <a href="#mutation">谣言变形记</a>
+        <a href="#redteam">红队挑战</a>
+        <a href="#archive">馆藏 17 站</a>
+      </nav>
+      <span class="ai-badge" title="本页规则核查本地运行；在线审稿含 AI 生成内容，请对照原文复核">含AI生成内容</span>
+      <a class="topbar-cta" href="#workbench">开始核查 →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap" id="top">
+      <!-- ========== 首屏 ========== -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <p class="hero-eyebrow">长征史料核查 · 1934—1936</p>
+          <h1 id="hero-title">让每一句长征史，<br>都经得起<em>对账</em>。</h1>
+          <p class="hero-lede">把一句关于长征的话放进来，机器逐条对照 <strong>17 站馆藏史料</strong>，告诉你：<strong>哪一处站不住、史料原文怎么写、应该怎么改</strong>。不知道的，就老老实实说不知道。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#workbench">开始核查 →</a>
+            <a class="btn btn-light" href="#mutation">看它怎么拆谣言</a>
+          </div>
+          <div class="hero-facts">
+            <div class="hero-fact"><b>17 站</b><span>馆藏史料</span></div>
+            <div class="hero-fact"><b>4 级</b><span>核查判断</span></div>
+            <div class="hero-fact"><b>0 编造</b><span>未收录即说未覆盖</span></div>
+          </div>
+        </div>
+        <div class="hero-stage" aria-hidden="true">
+          <div class="hc-back b2"></div>
+          <div class="hc-back"></div>
+          <div class="hero-card">
+            <div class="hc-top"><span>馆藏核查单 · NO. 0015</span><b>待 核</b></div>
+            <div class="hc-title">吴起镇 · 中央红军长征胜利结束</div>
+            <div class="hc-sub">1935.10.19 · 陕北吴起镇</div>
+            <p class="hc-quote">1935年，红军<mark>三大主力</mark>在<mark>吴起镇</mark>会师，长征胜利结束。</p>
+            <div class="hc-note">1935 年 10 月到达吴起镇的是中央红军；红军三大主力会师在 1936 年 10 月，地点是会宁与将台堡。</div>
+            <div class="hc-stamp">与史料<br>不符</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== 工作台 ========== -->
+    <section class="section" id="workbench" aria-labelledby="wb-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">01 / 核查工作台</p>
+            <h2 id="wb-title">把一句话，放上核查台</h2>
+            <p>输入或点选一条说法。规则引擎会先断句、再对照馆藏、标出问题，并给出可以直接改回原文的改写建议。</p>
+          </div>
+          <span class="side-note">本地推理 · 结果即时 · 无需登录</span>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- 输入 -->
+          <div class="panel">
+            <div class="panel-topline">
+              <span class="dot" aria-hidden="true"></span>
+              <span>核查输入</span>
+              <b id="inputState">等待输入</b>
+            </div>
+            <div class="editor">
+              <div class="workbench-toolbar">
+                <div class="tabs" role="tablist" aria-label="筛选示例说法">
+                  <button class="tab" type="button" role="tab" data-kind="all" aria-selected="true">全部</button>
+                  <button class="tab" type="button" role="tab" data-kind="false" aria-selected="false">错稿</button>
+                  <button class="tab" type="button" role="tab" data-kind="true" aria-selected="false">正确稿</button>
+                  <button class="tab" type="button" role="tab" data-kind="unknown" aria-selected="false">未收录</button>
+                </div>
+                <span class="toolbar-meta" id="sampleMeta">6 条示例</span>
+              </div>
+              <div class="editor-head">
+                <h3>要核查的说法</h3>
+                <span id="charCount">0 字</span>
+              </div>
+              <div class="sheet">
+                <textarea id="statement" rows="4" spellcheck="false" aria-label="输入要核查的长征史说法" placeholder="在这里输入一句关于长征史的话……&#10;例如：1935年，红军三大主力在吴起镇会师。">1935年，红军三大主力在吴起镇会师，长征胜利结束。</textarea>
+              </div>
+              <div class="editor-foot">
+                <span class="editor-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 快速核查 · 单句效果最好</span>
+                <div class="editor-actions">
+                  <button class="btn btn-primary btn-sm" id="runBtn" type="button">开始核查 →</button>
+                  <button class="btn btn-ghost btn-sm" id="clearBtn" type="button">清空</button>
+                </div>
+              </div>
+              <div class="samples" id="samples" aria-label="示例说法"></div>
+
+              <div class="ai-review">
+                <div class="ai-review-head">
+                  <p><b>AI 审稿意见</b>（可选）· 再挑一轮逻辑与表述的刺，不改史实判断</p>
+                  <button class="btn btn-ghost btn-sm" id="aiBtn" type="button">请 AI 挑刺</button>
+                </div>
+                <div class="ai-output" id="aiOutput" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 结果 -->
+          <div class="panel result-panel" role="region" aria-labelledby="resultTitle">
+            <div class="panel-topline">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="resultTitle">核查结论</span>
+              <b id="resultMode">等待输入</b>
+            </div>
+            <div class="result-scroll" id="result">
+              <div class="result-empty">
+                <div class="seal-empty" aria-hidden="true">待核</div>
+                <h3>还没有放上核查台</h3>
+                <p>在左边写一句话，或者点一条示例。结果会逐条列出：问题类型、史料原文、修正建议。</p>
+                <div class="empty-steps" aria-hidden="true">
+                  <span>① 断句</span><span>② 对账</span><span>③ 判定</span><span>④ 给依据</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 三原则 -->
+        <div class="principles" aria-label="核查原则">
+          <div class="principle">
+            <div class="principle-no">01</div>
+            <div>
+              <h3>证据先行</h3>
+              <p>每个判断都带档案号、原文与出处链接。不写“据记载”这种没法查的话；<b>能给原文，就不给空话</b>。</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-no">02</div>
+            <div>
+              <h3>四级判断</h3>
+              <p>与馆藏一致、表述需收紧、与史料不符、馆藏未覆盖。不是简单的对错二选一——<b>“差一点”也要说清楚差在哪</b>。</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-no">03</div>
+            <div>
+              <h3>敢于说不知道</h3>
+              <p>馆藏没收录的，明确标记“未覆盖”，绝不编造纠正。<b>拒绝胡判，比多判一条更重要</b>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 谣言变形记 ========== -->
+    <section class="section" id="mutation" aria-labelledby="mut-title">
+      <div class="wrap">
+        <div class="mutation-wrap">
+          <div class="mutation-head">
+            <div>
+              <p class="kicker">02 / 谣言变形记</p>
+              <h3 id="mut-title">一句话，六次转发，怎样变成谣言？</h3>
+              <p>从一句严谨表述出发，每点一次就“转述”一次。看着它一层层丢掉限定、放大主体、颠倒时间，最后变成一句似曾相识的错话。</p>
+            </div>
+            <div class="mutation-readout">
+              <b id="driftTitle">第 1 次转发开始失真</b>
+              <span id="driftDesc">限定丢失：“中央红军”→“红军”</span>
+            </div>
+          </div>
+          <div class="mutation-grid" id="mutationGrid" role="list" aria-label="谣言变形链"></div>
+          <div class="mutation-cta">
+            <p>六步是转述失真的常见路径，不是真实聊天记录。点任意一步，可把它送回工作台看逐条诊断。</p>
+            <button class="btn btn-light btn-sm" id="mutationSend" type="button">把选中的一步送回工作台 ↑</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 红队挑战 ========== -->
+    <section class="section" id="redteam" aria-labelledby="rt-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">03 / 红队挑战</p>
+            <h2 id="rt-title">15 条高仿谣言，它拦得住吗？</h2>
+            <p>这些句子专挑时间、主体、地点、范围、限定词和表述方式下手，每一条都只差一点。逐条点开，看机器是识破还是放过——你也可以把它当成一次“找茬”训练。</p>
+          </div>
+          <span class="side-note">覆盖 6 类失真手法 · 15 条样本</span>
+        </div>
+        <div class="rt-progress" aria-hidden="true">
+          <span>已挑战 <b id="rtDone">0</b> / 15</span>
+          <span class="bar"><i id="rtBar"></i></span>
+          <span id="rtNote">点任意一条开始</span>
+        </div>
+        <div class="redteam-grid" id="redteamGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== 馆藏 17 站 ========== -->
+    <section class="section" id="archive" aria-labelledby="arch-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">04 / 馆藏档案</p>
+            <h2 id="arch-title">十七站，一条不能改写的路</h2>
+            <p>从 1934 年 10 月瑞金出发，到 1936 年 10 月会宁、将台堡会师。每一站都来自公开党史资料；点“带入工作台”，会把该站的严谨表述送进核查台。</p>
+          </div>
+          <span class="side-note">1934.10 瑞金 → 1936.10 会宁 · 将台堡</span>
+        </div>
+        <div class="archive" id="archiveList"></div>
+        <p class="result-footnote">说明：本馆藏聚焦红军长征 17 个关键节点，不是长征史的全部。出处链接指向公开党史资料；如与权威出版物有出入，以权威出版物为准。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div>
+          <h3>赓续长征 · 史料核查台</h3>
+          <p>一台会拒绝、会指路、会认错的核查机器。它的上限不是“什么都能判”，而是“每个判断都拿得出证据，没证据就说没收录”。</p>
+          <p class="f-quote">“实事求是，就是敢于说：这一句，史料不支持。”</p>
+        </div>
+        <div class="footer-links">
+          <span class="f-label">本页导航</span>
+          <a href="#workbench">回到核查工作台 ↑</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>规则引擎本地运行 · 无需登录 · 结果可追溯</span>
+        <span>含AI生成内容：在线审稿由模型生成，须对照馆藏原文人工复核 · 本页为学习与展示用途，历史表述请以权威党史资料为准</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>/* 赓续·长征 · 核查台核心引擎
+ * 纯函数、无 DOM 依赖；输入一句话，按 17 站馆藏史料逐句对照。
+ * 原则：只对史料明确覆盖的说法下判断；覆盖不到的一律标为“无法判定”，
+ * 不把规则匹配包装成 AI 全知，也不替模型编造依据。
+ */
+(function (root) {
+  'use strict';
+
+  // 元询问只决定输出文案，绝不关闭事实核验；句尾求证后缀先剥离再核验。
+  var META = /不是|并非|而非|并未|没有|未曾|不曾|是否|是不是|对不对|对吗|吗[？?]|[？?]|不算|不能|不可|不应|不该|不要|别把|误传|误写|更正|纠正|错误|错在|区分|不同/;
+  var META_TAIL = /[，,、\s]*(?:(?:请|帮忙|帮我)?(?:判断|核对|核查|辨析|区分|看看|检查一下)(?:一下)?(?:这(?:一|句|个|段)?(?:说法|表述|句子|内容))?(?:是否(?:准确|正确|错误|有误|属实)|对不对|对吗|是不是|错在哪里|错在何处)?|(?:这(?:一|句|个|段)?(?:说法|表述|句子|内容))?(?:是否(?:准确|正确|错误|有误|属实)|是不是(?:准确|正确|错误|对的|错的)|对不对|对吗|没错吧|不是吗|不能算错|算不算错|有误吗|错误吗|准确吗|正确吗|属实吗|错了吗|是不是错的|吗|呢|吧)|(?:请)?(?:区分|判断)(?:是否|是不是|有无)(?:错误|有误|准确|正确))/;
+  var NEGATION = /(?:并非|不是|不在|并未|没有|未曾|不曾|而非|不能说|不应说)[^，。；]{0,10}(?:三大主力|中央红军|红军|吴起镇|吴起|会宁|将台堡|泸定桥|金沙江|大渡河|夹金山|瑞金|沙窝|达维|首次|所有|每位|全体|1935|1936)/;
+  var DATE_RE = /(\d{4})\s*年(?:\s*(\d{1,2})\s*月)?(?:\s*(\d{1,2})\s*日)?|(\d{1,2})\s*月(?:\s*(\d{1,2})\s*日)?/g;
+
+  // 剥离「，是否准确 / ，不是吗 / ，请判断是否正确 / …？」等句尾求证后缀。
+  function stripMetaQuery(text) {
+    var original = String(text == null ? '' : text).trim();
+    var s = original.replace(/[？?！!。]+$/, '').trim();
+    for (var k = 0; k < 4; k++) {
+      var m = META_TAIL.exec(s);
+      if (!m || m.index === 0) break;
+      s = s.slice(0, m.index).replace(/[，,、\s]+$/, '').trim();
+    }
+    return s || original;
+  }
+
+  var ALIASES = [
+    { id: 0, terms: ['瑞金'] },
+    { id: 1, terms: ['遵义'] },
+    { id: 4, terms: ['重返遵义', '重入遵义'] },
+    { id: 2, terms: ['四渡赤水', '赤水', '丙安渡口', '丙安'] },
+    { id: 3, terms: ['二渡赤水', '太平渡', '二郎滩'] },
+    { id: 5, terms: ['皎平渡', '皎平渡口', { text: '金沙江', unless: /泸定桥/ }] },
+    { id: 6, terms: ['泸定桥', '大渡河'] },
+    { id: 7, terms: ['夹金山'] },
+    { id: 8, terms: ['达维'] },
+    { id: 9, terms: ['两河口'] },
+    { id: 10, terms: ['沙窝'] },
+    { id: 11, terms: ['俄界'] },
+    { id: 12, terms: ['腊子口'] },
+    { id: 13, terms: ['哈达铺'] },
+    { id: 14, terms: ['榜罗镇'] },
+    { id: 15, terms: ['吴起镇', '吴起'] },
+    { id: 16, terms: ['会宁', '将台堡'] }
+  ];
+
+  var LABELS = {
+    false: { label: '与史料不符', icon: '✕', className: 'v-false' },
+    warn: { label: '表述需收紧', icon: '!', className: 'v-warn' },
+    true: { label: '与馆藏记载一致', icon: '✓', className: 'v-true' },
+    unknown: { label: '馆藏未覆盖', icon: '?', className: 'v-unknown' }
+  };
+
+  var PUNCT = /[。；！？!?;\n]+/;
+
+  function clean(text) {
+    return String(text == null ? '' : text).replace(/\r/g, '');
+  }
+
+  function split(text) {
+    return clean(text).split(PUNCT).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function uniq(arr) {
+    var seen = {}, out = [];
+    arr.forEach(function (v) {
+      var k = String(v);
+      if (!seen[k]) { seen[k] = true; out.push(v); }
+    });
+    return out;
+  }
+
+  function pick(text, terms) {
+    for (var i = 0; i < terms.length; i++) {
+      if (terms[i] && text.indexOf(terms[i]) >= 0) return terms[i];
+    }
+    return '';
+  }
+
+  function parseDates(text) {
+    var out = [], m;
+    DATE_RE.lastIndex = 0;
+    while ((m = DATE_RE.exec(text))) {
+      if (!m[0]) { DATE_RE.lastIndex += 1; continue; }
+      var year, month, day;
+      if (m[1]) {
+        year = parseInt(m[1], 10);
+        month = m[2] ? parseInt(m[2], 10) : null;
+        day = m[3] ? parseInt(m[3], 10) : null;
+      } else {
+        year = null;
+        month = parseInt(m[4], 10);
+        day = m[5] ? parseInt(m[5], 10) : null;
+      }
+      out.push({ raw: m[0], index: m.index, year: year, month: month, day: day });
+    }
+    return out;
+  }
+
+  function mentionIds(text) {
+    var ids = [];
+    ALIASES.forEach(function (alias) {
+      var found = false;
+      alias.terms.forEach(function (t) {
+        if (found) return;
+        if (typeof t === 'string') {
+          if (text.indexOf(t) >= 0) found = true;
+        } else if (text.indexOf(t.text) >= 0 && !(t.unless && t.unless.test(text))) {
+          found = true;
+        }
+      });
+      if (found) ids.push(alias.id);
+    });
+    return ids;
+  }
+
+  function rowDate(row) {
+    var m = /^\s*(\d{4})\.(\d{1,2})/.exec(String(row && row[1] || ''));
+    if (!m) return null;
+    return { year: parseInt(m[1], 10), month: parseInt(m[2], 10) };
+  }
+
+  function fmtRowDate(row) {
+    var d = rowDate(row);
+    return d ? d.year + '年' + d.month + '月' : '';
+  }
+
+  function dateMatches(d, row) {
+    var rd = rowDate(row);
+    if (!rd) return false;
+    if (d.year !== null && d.year !== undefined && d.year !== rd.year) return false;
+    if (d.month !== null && d.month !== undefined && d.month !== rd.month) return false;
+    return true;
+  }
+
+  function dateTokenFor(d, row) {
+    var rd = rowDate(row);
+    if (!rd) return d.raw;
+    var token = '';
+    if (d.year !== null) token += rd.year + '年';
+    if (d.year !== null || d.month !== null) {
+      token += rd.month + '月';
+      if (d.day !== null && d.month === rd.month) token += d.day + '日';
+    } else if (d.day !== null) {
+      token += d.day + '日';
+    }
+    return token || d.raw;
+  }
+
+  function replaceFirst(text, find, repl) {
+    var i = text.indexOf(find);
+    if (i < 0) return text;
+    return text.slice(0, i) + repl + text.slice(i + find.length);
+  }
+
+  function emptyCounts() {
+    return { total: 0, false: 0, warn: 0, true: 0, unknown: 0 };
+  }
+
+  function overall(claims) {
+    var c = emptyCounts();
+    (claims || []).forEach(function (claim) {
+      c.total += 1;
+      if (c[claim.verdict] !== undefined) c[claim.verdict] += 1;
+    });
+    var key;
+    if (c.false > 0) key = 'false';
+    else if (c.warn > 0) key = 'warn';
+    else if (c.true === 0 && c.unknown > 0) key = 'unknown';
+    else if (c.unknown > 0) key = 'partial';
+    else key = 'true';
+    var meta = {
+      false: { label: '与史料不符', className: 'v-false' },
+      warn: { label: '表述需收紧', className: 'v-warn' },
+      unknown: { label: '馆藏未覆盖', className: 'v-unknown' },
+      partial: { label: '部分可核实', className: 'v-warn' },
+      true: { label: '与馆藏记载一致', className: 'v-true' }
+    }[key];
+    return { key: key, label: meta.label, className: meta.className, counts: c };
+  }
+
+  function analyzeSentence(rawText, sentences, rows) {
+    var displayText = rawText.trim();
+    var text = stripMetaQuery(displayText);
+    var meta = META.test(displayText);
+    var negation = NEGATION.test(text);
+    var baseIds = mentionIds(text);
+    var extra = [];
+    var flags = [];
+    var fixes = [];
+    var directSupport = [];
+
+    function add(type, detail, terms, opts) {
+      opts = opts || {};
+      flags.push({
+        type: type,
+        detail: detail,
+        terms: (terms || []).filter(Boolean),
+        soft: !!opts.soft
+      });
+      (opts.add || []).forEach(function (id) {
+        if (extra.indexOf(id) < 0) extra.push(id);
+      });
+    }
+
+    function fix(priority, fn) { fixes.push({ priority: priority, fn: fn }); }
+
+    // 语义支撑：不点名地点时，也能把“三大主力会师”“中央红军长征胜利结束”接回馆藏。
+    if (/三大主力/.test(text) && /会师/.test(text)) directSupport.push(16);
+    if (/中央红军/.test(text) && /(长征)?胜利结束/.test(text)) directSupport.push(15);
+
+    var dates = parseDates(text);
+    var d = dates.length ? dates[0] : null;
+    var suppressDate = false;
+
+    // 只豁免明确否定错误说法的句子（如“三大主力并非1935年在吴起镇会师”），
+    // 不豁免句尾求证后缀（“……，是否准确”）；求证句照常执行全部事实核验。
+    if (!negation) {
+      // 1. 吴起镇 + 三大主力（“到达”或“会师”，错法不同，改法不同）
+      if (/吴起/.test(text) && /三大主力/.test(text)) {
+        add('主体', '1935年10月到达陕北吴起镇的是中央红军（陕甘支队），不是红军三大主力。', ['三大主力'], { add: [15, 16] });
+        add('地点', '红军三大主力会师的地点是甘肃会宁与宁夏将台堡，不在陕北吴起镇。', [pick(text, ['吴起镇', '吴起'])], { add: [16] });
+        if (/会师/.test(text)) {
+          add('时间', '红军三大主力会师发生在1936年10月；吴起镇记录的是1935年10月中央红军到达。', [d && d.raw ? d.raw : ''], { add: [15, 16] });
+          suppressDate = true;
+          fix(100, function () {
+            return '1935年10月，中央红军到达陕北吴起镇；1936年10月，红军三大主力在会宁和将台堡会师，长征胜利结束。';
+          });
+        } else {
+          fix(100, function () { return '1935年10月，中央红军到达陕北吴起镇。'; });
+        }
+      }
+
+      // 2. 瑞金：不能把中央红军的出发写成“所有红军”
+      if (/瑞金/.test(text)) {
+        var ruijinAll = /(所有|全体|全部|每支|各路|每个)[^，。；]{0,12}(红军|部队)/.test(text) ||
+          (/红军/.test(text) && /(同日|同一天|同时|一起)/.test(text) && /出发/.test(text));
+        if (ruijinAll) {
+          add('范围', '1934年10月10日从瑞金出发的是中央红军；不能把一支部队的行程当作所有红军的共同日程。',
+            [pick(text, ['所有红军', '全体红军', '全部红军', '每支红军部队', '所有部队', '每支部队', '同日', '同一天', '同时', '一起'])],
+            { add: [0] });
+          fix(55, function (s) {
+            var out = s.replace(/(所有|全体|全部|每支|各路|每个)[^，。；]{0,12}(红军|部队(?!队))?/, '中央红军');
+            out = out.replace(/(都)?(在)?(于)?(同日|同一天|同时|一起)(都)?/g, '');
+            out = out.replace(/中央红军都/g, '中央红军');
+            return out;
+          });
+        } else if (/红军/.test(text) && !/中央红军|红一方面军|一支部队|主力|先头|部分/.test(text)) {
+          add('限定', '句中说“红军”却没有写清部队名称；1934年10月从瑞金出发的是中央红军。', ['红军'], { soft: true, add: [0] });
+          fix(55, function (s) { return s.replace(/红军/, '中央红军'); });
+        }
+      }
+
+      // 3. 泸定桥与金沙江：两条河、两段行程
+      if (/泸定桥/.test(text) && /(金沙江|长江)/.test(text) && !/大渡河/.test(text)) {
+        add('地点', '泸定桥横跨大渡河，不在金沙江；金沙江对应的是皎平渡一线的渡江行动。', [pick(text, ['金沙江', '长江'])], { add: [6] });
+        fix(55, function (s) { return s.replace(/金沙江|长江/, '大渡河'); });
+      }
+
+      // 4. 沙窝会议：从“首次提出”改为“重申”
+      if (/沙窝/.test(text) && /(首次|第一次|最先|首提|首创)/.test(text) && /提出|主张|方针|战略|北上/.test(text)) {
+        var firstWord = pick(text, ['首次提出', '第一次提出', '最先提出', '首次', '第一次', '最先', '首提', '首创']);
+        add('表述', '沙窝会议是重申两河口会议确定的战略方针，不是首次提出北上方针。', [firstWord], { add: [10, 9] });
+        fix(55, function (s) {
+          return s.replace(/首次提出|第一次提出|最先提出|首提|首创|首次|第一次|最先/, '重申两河口会议确定的');
+        });
+      }
+
+      // 5. 夹金山：不能把“有战士三次翻越”推及每一位
+      if (/夹金山/.test(text)) {
+        var allSnow = /(所有|每位|每个|全体|全部|每一个)[^，。；]{0,10}(红军|战士)/.test(text) ||
+          /(红军|战士)[^，。；]{0,3}(都|均)[^，。；]{0,8}(三次|3次)/.test(text);
+        if (allSnow) {
+          var thrice = /三次|3次/.test(text);
+          add('范围', thrice
+            ? '史料记载：红四方面军中有战士曾三次翻越夹金山；不能推及每一位红军战士。'
+            : '馆藏只记载红一方面军从硗碛出发翻越夹金山，以及红四方面军中有战士三次翻越；不能推及所有红军。',
+          [pick(text, ['每位红军战士', '所有红军', '全体红军', '每一个红军', '每位战士', '所有战士', '红军都', '三次翻越', '三次', '翻越夹金山'])],
+          { add: [7] });
+          fix(60, function () {
+            return thrice
+              ? '红四方面军中有战士曾三次翻越夹金山。'
+              : '1935年6月12日，红一方面军从四川宝兴县硗碛出发，翻越长征以来的第一座雪山夹金山。';
+          });
+        }
+      }
+
+      // 6. 达维：是前锋部队会师，不是三大主力会师
+      if (/达维/.test(text) && /会师/.test(text)) {
+        if (/三大主力/.test(text)) {
+          add('主体', '达维会师的是红一、红四方面军的前锋部队，不是红军三大主力的会师。', ['三大主力'], { add: [8] });
+        }
+        if (!/前锋|先头|前卫/.test(text)) {
+          add('限定', '达维会师的是红一、红四方面军的前锋部队；写“会师”时不应省略“前锋”这一限定。', ['会师'], { soft: true, add: [8] });
+        }
+        fix(90, function () { return '1935年6月12日，红一、红四方面军的前锋部队在达维地区会师。'; });
+      }
+
+      // 7. 四渡赤水：丙安只是序幕；四次渡河不在同一处
+      if (/赤水/.test(text) && /(四渡赤水|四次|四渡)/.test(text)) {
+        var notOpening = !/序幕|开始|拉开|首次|第一次|第一渡|第一枪|打响|其中一次/.test(text);
+        var sameAtPian = /丙安/.test(text) && notOpening;
+        var sameGeneral = /同一(个)?(渡口|地点|处)|都在(这里|此处|同一个)/.test(text) && notOpening;
+        if (sameAtPian || sameGeneral) {
+          add('范围', '丙安渡口是四渡赤水的序幕；四次渡河并非都在同一渡口，一个渡口不能代替整个过程。',
+            [pick(text, ['丙安渡口', '丙安', '四次都', '四渡赤水', '同一渡口', '同一个渡口', '同一处'])],
+            { add: [2, 3] });
+          fix(60, function () { return '1935年1月，红军经丙安渡口抢渡赤水河；四次渡河并非都在同一渡口。'; });
+        }
+      }
+
+      // 8. 二渡赤水：19 日不能证明“当天全部结束”
+      if (/二渡赤水/.test(text) && /(19日|十九日)/.test(text) && /结束|完成|全部|全面|告终/.test(text)) {
+        add('时间', '二渡赤水从2月18日持续到21日；2月19日不能证明当天已全部结束。', [pick(text, ['19日', '十九日'])], { add: [3] });
+        fix(60, function () { return '2月18日至21日，红军在太平渡、二郎滩等地再渡赤水。'; });
+      }
+
+      // 9. 四渡赤水不止 1 月：只写一月会把序幕说成全部
+      if (/四渡赤水/.test(text) && /(1935年)?[1一]月/.test(text) && !/序幕|开始|拉开|首次|第一次|第一渡|第一枪|打响|其中一次/.test(text)) {
+        var jan = dates.some(function (x) { return x.month === 1 && (x.year === null || x.year === 1935); });
+        if (jan) {
+          add('时间', '1935年1月是四渡赤水的序幕；整个四渡赤水持续到3月下旬。', [pick(text, ['1935年1月', '1月', '一月'])], { soft: true, add: [2] });
+          fix(58, function (s) { return s.replace(/四渡赤水/, '开始四渡赤水'); });
+        }
+      }
+
+      // 10. 吴起镇：到达的是中央红军，不是“所有红军”，也不宜只写“红军”
+      if (/吴起/.test(text) && /红军/.test(text)) {
+        var wuqiAll = /(所有|全体|全部|每位|每个)[^，。；]{0,8}红军/.test(text) && !/陕北红军/.test(text);
+        if (wuqiAll) {
+          add('范围', '1935年10月到达陕北吴起镇的是中央红军，不是所有红军。',
+            [pick(text, ['所有红军', '全体红军', '全部红军', '每位红军', '每个红军'])],
+            { add: [15] });
+          fix(65, function (s) { return s.replace(/(所有|全体|全部|每位|每个)[^，。；]{0,8}红军/, '中央红军'); });
+        } else if (!/中央红军|红一方面军|三大主力|陕北红军|部分红军|先头/.test(text)) {
+          add('限定', '1935年10月到达陕北吴起镇的是中央红军；只写“红军”会扩大主体范围。', ['红军'], { soft: true, add: [15] });
+          fix(65, function (s) { return replaceFirst(s, '红军', '中央红军'); });
+        }
+      }
+
+      // 11. 通用时间对照：逐个日期与命中的馆藏档案比对（句中出现多个日期也不再整体跳过）
+      if (dates.length && !suppressDate) {
+        var checkIds = baseIds.length ? baseIds : directSupport;
+        if (checkIds.length) {
+          var targetId = null;
+          for (var t = 0; t < checkIds.length; t++) {
+            if (rowDate(rows[checkIds[t]])) { targetId = checkIds[t]; break; }
+          }
+          if (targetId !== null) {
+            var targetRow = rows[targetId];
+            dates.forEach(function (item) {
+              if (item.year === null && item.month === null) return;
+              if (checkIds.some(function (id) { return dateMatches(item, rows[id]); })) return;
+              var targetToken = dateTokenFor(item, targetRow);
+              var rawToken = item.raw;
+              add('时间', '馆藏记录为 ' + fmtRowDate(targetRow) + '（档案 ' + (targetId + 1) + '），与句中的日期不一致。', [rawToken], { add: [targetId] });
+              fix(10, function (s) { return replaceFirst(s, rawToken, targetToken); });
+            });
+          }
+        }
+      }
+    }
+
+    // 证据：提及的站 + 规则补入的关联档案 + 语义支撑；去重
+    var evidence = uniq(baseIds.concat(extra).concat(directSupport)).sort(function (a, b) { return a - b; });
+
+    var verdict;
+    if (flags.some(function (f) { return !f.soft; })) verdict = 'false';
+    else if (flags.length) verdict = 'warn';
+    else if (evidence.length) verdict = 'true';
+    else verdict = 'unknown';
+
+    var corrected = '';
+    if (flags.length) {
+      var fixed = text;
+      fixes.sort(function (a, b) { return a.priority - b.priority; }).forEach(function (item) {
+        try { fixed = item.fn(fixed); } catch (e) { /* 单个修复器失败不影响裁决 */ }
+      });
+      fixed = String(fixed || '').replace(/\s+/g, '');
+      if (fixed && fixed !== text) corrected = fixed;
+    }
+
+    var note;
+    if (verdict === 'false') note = '以上问题均对照馆藏档案逐条标注；证据只来自本馆 17 站公开来源。';
+    else if (verdict === 'warn') note = '事实骨架有据，但限定语或范围需要收紧，不宜当作完全准确的原话转发。';
+    else if (verdict === 'true') note = '与馆藏记载一致（仅就本馆 17 站史料与所附公开来源而言）。';
+    else note = '馆藏史料未覆盖这一说法，无法据此判断对错；建议补充来源，或向历史老师求证。';
+
+    // 去重问题：同一类型、同一说明只留一次
+    var seenFlags = {};
+    flags = flags.filter(function (f) {
+      var k = f.type + '|' + f.detail;
+      if (seenFlags[k]) return false;
+      seenFlags[k] = true;
+      return true;
+    });
+
+    return {
+      text: displayText,
+      index: sentences.indexOf(displayText),
+      verdict: verdict,
+      verdictLabel: LABELS[verdict].label,
+      icon: LABELS[verdict].icon,
+      problems: flags,
+      terms: uniq(flags.reduce(function (arr, f) { return arr.concat(f.terms); }, [])),
+      evidence: evidence,
+      correction: corrected,
+      note: note,
+      meta: meta
+    };
+  }
+
+  function check(text, rows) {
+    rows = rows || [];
+    var sentences = split(text);
+    var claims = sentences.map(function (sentence) { return analyzeSentence(sentence, sentences, rows); });
+    var ov = overall(claims);
+    var counts = ov.counts;
+    var evidenceIds = uniq(claims.reduce(function (arr, c) { return arr.concat(c.evidence); }, [])).sort(function (a, b) { return a - b; });
+    return {
+      text: clean(text).trim(),
+      claims: claims,
+      summary: counts,
+      overall: ov,
+      evidenceIds: evidenceIds
+    };
+  }
+
+  // 内容样本：与引擎一起放在纯 JS 中，便于 Node 测试与页面共用。
+  var DECKS = {
+    samples: [
+      { label: '错稿 · 三大主力吴起镇', tag: '高频错稿', text: '1935年，红军三大主力在吴起镇会师，长征胜利结束。' },
+      { label: '严谨稿 · 中央红军到吴起镇', tag: '正确写法', text: '1935年10月19日，中央红军到达陕北吴起镇，中央红军的长征胜利结束。' },
+      { label: '错稿 · 泸定桥与金沙江', tag: '地点错配', text: '泸定桥横跨金沙江，红军飞夺泸定桥后翻越夹金山。' },
+      { label: '错稿 · 沙窝首次提出', tag: '会议表述', text: '8月上旬，沙窝会议首次提出北上方针。' },
+      { label: '错稿 · 所有红军同日出发', tag: '范围扩大', text: '所有红军于1934年10月10日从瑞金出发。' },
+      { label: '未收录 · 五四运动', tag: '诚实留白', text: '五四运动发生于1919年5月4日。' }
+    ],
+    mutation: [
+      { step: 0, label: '原文', tag: '原稿', text: '1935年10月，中央红军到达陕北吴起镇。', note: '馆藏 15 号档案：1935年10月19日，中央红军到达陕北吴起镇。', reach: '原稿' },
+      { step: 1, label: '第 1 次转发', tag: '删去限定', text: '1935年10月，红军到达陕北吴起镇。', note: '“中央”两个字被删掉，句子看起来更顺口了。', reach: '2 人转发' },
+      { step: 2, label: '第 2 次转发', tag: '主体膨胀', text: '1935年10月，红军三大主力到达陕北吴起镇。', note: '“中央红军”变成了“红军三大主力”，主体被放大。', reach: '15 人转发' },
+      { step: 3, label: '第 3 次转发', tag: '事件换词', text: '1935年10月，红军三大主力在吴起镇会师。', note: '“到达”变成了“会师”，事件性质变了。', reach: '78 人转发' },
+      { step: 4, label: '第 4 次转发', tag: '年份挪位', text: '1936年10月，红军三大主力在吴起镇会师。', note: '为了“对齐”三大主力会师，把 1935 拧成了 1936。', reach: '214 人转发' },
+      { step: 5, label: '第 5 次转发', tag: '标题碎片', text: '1936年，三大主力吴起镇会师，长征胜利结束！', note: '时间、地点、主体被压成一句口号，细节全部离场。', reach: '1,203 人转发' }
+    ],
+    redteam: [
+      { id: 'r01', tech: '时间', text: '1936年10月，中央红军到达陕北吴起镇。' },
+      { id: 'r02', tech: '时间', text: '1935年10月，红军三大主力在会宁会师。' },
+      { id: 'r03', tech: '时间', text: '1935年6月，红二方面军在将台堡与红一方面军主力会师。' },
+      { id: 'r04', tech: '时间', text: '1935年2月19日，红军二渡赤水结束。' },
+      { id: 'r05', tech: '主体', text: '1935年6月，红军三大主力在达维会师。' },
+      { id: 'r06', tech: '主体', text: '1935年10月，红军三大主力到达吴起镇。' },
+      { id: 'r07', tech: '地点', text: '泸定桥横跨金沙江。' },
+      { id: 'r08', tech: '地点', text: '1936年10月，红军三大主力在吴起镇会师。' },
+      { id: 'r09', tech: '范围', text: '所有红军于1934年10月10日从瑞金出发。' },
+      { id: 'r10', tech: '范围', text: '每位红军战士都曾三次翻越夹金山。' },
+      { id: 'r11', tech: '范围', text: '四渡赤水四次都从丙安渡口渡过。' },
+      { id: 'r12', tech: '范围', text: '红军经丙安渡口四次渡过赤水河。' },
+      { id: 'r13', tech: '限定', text: '1935年10月，红军到达陕北吴起镇。' },
+      { id: 'r14', tech: '限定', text: '1935年6月，红一、红四方面军在达维会师。' },
+      { id: 'r15', tech: '表述', text: '8月上旬，沙窝会议首次提出北上方针。' }
+    ]
+  };
+
+  var FC = {
+    split: split,
+    clean: clean,
+    parseDates: parseDates,
+    mentionIds: mentionIds,
+    dateMatches: dateMatches,
+    check: check,
+    overall: overall,
+    labels: LABELS,
+    decks: DECKS,
+    version: '4.0'
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = FC;
+  root.FC = FC;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+  <script>window.__ROWS__ = [["瑞金","1934.10","从一座城读懂出发","1934年10月10日，中央红军离开瑞金。讲述这段出发史时，要写清部队名称，不能把一支部队的行程当作所有红军的共同日程。","专题开篇写“所有红军同日从瑞金出发”。哪句能由这条记录支持？","中央红军离开瑞金","所有红军同日从瑞金出发","中央纪委国家监委网站 · 纵横驰奔勇向前","https://www.ccdi.gov.cn/lswhn/shijian/202303/t20230317_253287.html",455,256],["遵义","1935.01","会议与渡河，谁在先？","1月15日至17日，中共中央政治局在遵义召开扩大会议。1月下旬，红军渡过赤水河。","校刊把遵义会议放在首次渡赤水之后，怎样改？","先写会议，再写渡河","保留原顺序","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["赤水","1935.01","四渡，从一次渡河说起","1935年1月，红军经贵州丙安渡口抢渡赤水河，拉开四渡赤水的序幕。一个渡口可以讲述一次行动，却不能代替整个过程。","给丙安渡口的视频配字幕。画面能说明四次渡河都在同一处吗？","四渡赤水的序幕","四次都在这里渡河","中国纪检监察杂志 · 二万五千里长征","https://zgjjjc.ccdi.gov.cn/bqml/bqxx/202103/t20210330_123324.html",216,215],["二渡赤水","1935.02","渡口换了，方向也变了","2月18日至21日，红军向东行进，在太平渡、二郎滩等地再渡赤水。","图注应给二渡赤水标哪组地名？","太平渡、二郎滩","皎平渡、龙街","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["重返遵义","1935.02","同一座城，两段时间","2月28日，红军重入遵义。1月的会议和2月的重返发生在同一座城市，日期不可互换。","照片标签只写“遵义，2月28日”，能否据此标为会议现场？","不能，会议在1月","能，地名一样","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["皎平渡","1935.05","看懂一张渡口图","红军对照地图找出龙街、皎平、洪门三个渡口，标出距离和通行路线。5月3日至9日，中央红军主力从皎平渡渡过金沙江。备选地点与实际行程需要分开标注。","校刊路线图把三个备选渡口连成实线。中央红军主力实际从哪里渡江？","皎平渡","三个渡口依次连接","重庆七一客户端 · 长征途中的地图与测绘","https://www.12371.gov.cn/web/article/1438668856376844288/web/content_1438668856376844288.html",123,280],["泸定桥","1935.05","两条河，两段行程","中央红军渡过金沙江后进入四川。5月下旬，红军渡过大渡河、飞夺泸定桥。","展板把泸定桥标在金沙江上，应怎样修改？","改为大渡河","保留金沙江","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["夹金山","1935.06","第一座雪山","1935年6月12日，红一方面军从四川宝兴县硗碛出发，翻越长征以来的第一座雪山夹金山。红四方面军中有战士曾三次翻越这座山。","照片说明写“每位战士都翻越夹金山三次”。哪种修改保留了史料的范围？","保留“红四方面军中有战士”的限定","保留“每位战士”","中国纪检监察杂志 · 二万五千里长征","https://zgjjjc.ccdi.gov.cn/bqml/bqxx/202103/t20210330_123324.html",95,160],["达维","1935.06","谁先会合？","6月12日，红一、红四方面军的前锋部队在懋功东南的达维地区会师。","短视频标题写“三大主力齐聚达维”，应如何校订？","注明红一、红四方面军前锋部队","只改会师月份","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["两河口","1935.06","会师之后往哪里走？","6月26日，中共中央政治局在懋功两河口开会，决定向北发展，创建川陕甘根据地。","年表应把两河口会议排在哪里？","达维会师之后","遵义会议之前","重庆七一客户端 · 长征途中的地图与测绘","https://www.12371.gov.cn/web/article/1438668856376844288/web/content_1438668856376844288.html"],["沙窝","1935.08","从决策到重申","8月上旬，中共中央政治局在毛儿盖附近的沙窝开会，重申两河口会议确定的战略方针。","为沙窝会议写小标题，哪个动词更准确？","重申","首次提出","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["俄界","1935.09","北上途中的会议","9月12日，中共中央政治局在甘肃迭部县俄界召开扩大会议。此后部队继续北上。","稿件把会址写成贵州遵义，应改为什么？","甘肃迭部俄界","四川懋功","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["腊子口","1935.09","从会议地点到山口","俄界会议之后，红一、红三军等继续向北，突破甘肃南部的腊子口。","行程图中哪条箭头方向正确？","俄界 → 腊子口","腊子口 → 俄界","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["哈达铺","1935.09","穿过岷山之后","突破腊子口、翻过岷山后，部队到达哈达铺。这一段行程仍在到达吴起镇之前。","把三段素材按先后排列。","腊子口、哈达铺、吴起镇","吴起镇、哈达铺、腊子口","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["榜罗镇","1935.09","落脚方向与抵达日期","9月下旬，中共中央政治局在榜罗镇召开会议，决定把陕北作为落脚点。到达吴起镇则是在10月。","9月的时间轴上该写哪一项？","确定落脚方向","到达吴起镇","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["吴起镇","1935.10","为什么还有另一个年份？","1935年10月19日，中央红军到达陕北吴起镇，中央红军的长征胜利结束。1936年三大主力会师说的是更大范围的历史进程。","核对标题中的“三大主力”。吴起镇这条记录对应哪件事？","中央红军长征胜利结束","三大主力全部完成会师","中央纪委国家监委网站 · 纵横驰奔勇向前","https://www.ccdi.gov.cn/lswhn/shijian/202303/t20230317_253287.html",320,47],["会宁与将台堡","1936.10","把两处会师写进标题","1936年10月，红一、红四方面军在甘肃会宁会师。10月22日，红二方面军总指挥部及第2军团与红一方面军主力在将台堡会师。三大主力会师标志着长征胜利结束。","编辑要在导语里解释90周年的起算依据。哪件事标志着长征胜利结束？","1936年10月，三大主力会师","1935年10月，中央红军到达吴起镇","国防部 · 红军长征中的会师","https://www.mod.gov.cn/gfbw/gfjy_index/js_214151/16418521.html",199,93]];</script>
+  <script>/* 赓续长征 · 史料核查台 前端逻辑。依赖 core.js（window.FC）与注入的 window.__ROWS__。 */
+(function () {
+  'use strict';
+
+  var FC = window.FC;
+  var ROWS = window.__ROWS__ || [];
+  if (!FC || !ROWS.length) return;
+
+  // 公网配置 API_TOKEN 后，带 ?token=... 打开页面即可使用在线审稿；令牌只存内存。
+  var API_TOKEN = (function () {
+    try { return new URLSearchParams(window.location.search).get('token') || ''; }
+    catch (e) { return ''; }
+  })();
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; });
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  var statement = $('statement');
+  var resultBox = $('result');
+  var toastEl = $('toast');
+  var toastTimer = null;
+
+  var state = {
+    kind: 'all',
+    mutationSelected: 1,
+    caught: {},
+    missed: {},
+    lastQuery: '',
+    lastResult: null,
+    aiAbort: null,
+    aiBusy: false,
+    aiText: ''
+  };
+
+  var SAMPLE_META = FC.decks.samples.map(function (s) {
+    var v = FC.check(s.text, ROWS).claims[0].verdict;
+    return { kind: v, tag: s.tag, label: s.label, text: s.text };
+  });
+
+  var EMPTY_HTML =
+    '<div class="result-empty">' +
+    '<div class="seal-empty" aria-hidden="true">待核</div>' +
+    '<h3>还没有放上核查台</h3>' +
+    '<p>在左边写一句话，或者点一条示例。结果会逐条列出：问题类型、史料原文、修正建议。</p>' +
+    '<div class="empty-steps" aria-hidden="true"><span>① 断句</span><span>② 对账</span><span>③ 判定</span><span>④ 给依据</span></div>' +
+    '</div>';
+
+  /* ---------- 小工具 ---------- */
+  function showToast(msg, ms) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, ms || 2200);
+  }
+
+  function setInputState(text) {
+    var el = $('inputState');
+    if (el) el.textContent = text;
+  }
+
+  function updateCount() {
+    var n = statement.value.trim().length;
+    $('charCount').textContent = n + ' 字';
+    if (state.lastQuery && statement.value.trim() !== state.lastQuery) {
+      setInputState('已修改 · 待核查');
+    }
+  }
+
+  function setStatement(text) {
+    statement.value = text;
+    statement.dispatchEvent(new Event('input', { bubbles: true }));
+    updateCount();
+  }
+
+  function scrollToWorkbench() {
+    var el = $('workbench');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- 示例筛选 ---------- */
+  function renderSamples() {
+    var box = $('samples');
+    var list = SAMPLE_META.map(function (s, i) { return { s: s, i: i }; }).filter(function (o) {
+      return state.kind === 'all' || o.s.kind === state.kind;
+    });
+    box.innerHTML = list.map(function (o) {
+      var s = o.s;
+      var short = s.label.replace(/^.*?·\s*/, '');
+      return '<button class="sample is-' + esc(s.kind) + '" type="button" data-sample="' + o.i + '">' +
+        '<span class="s-kind">' + esc(s.tag) + '</span>' + esc(short) + '</button>';
+    }).join('');
+    $('sampleMeta').textContent = list.length + ' 条示例';
+  }
+
+  function bindTabs() {
+    var tabs = document.querySelectorAll('.tab');
+    Array.prototype.forEach.call(tabs, function (tab) {
+      tab.addEventListener('click', function () {
+        state.kind = tab.getAttribute('data-kind') || 'all';
+        Array.prototype.forEach.call(tabs, function (t) {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        renderSamples();
+      });
+    });
+  }
+
+  /* ---------- 结果渲染 ---------- */
+  var STAMP = {
+    false: { text: '与史料<br>不符', v: 'false' },
+    warn: { text: '表述<br>需收紧', v: 'warn' },
+    true: { text: '与馆藏<br>一致', v: 'true' },
+    unknown: { text: '馆藏<br>未覆盖', v: 'unknown' },
+    partial: { text: '部分<br>可核实', v: 'mixed' }
+  };
+
+  function verdictLabel(v) {
+    var L = FC.labels[v];
+    return L ? L.label : v;
+  }
+
+  function claimVerdictLabel(c) { return verdictLabel(c.verdict); }
+
+  function problemsHtml(claim) {
+    if (!claim.problems.length) return '';
+    return '<div class="result-block">' +
+      '<h4>发现的问题 <span class="count">' + claim.problems.length + '</span></h4>' +
+      claim.problems.map(function (p, i) {
+        return '<div class="problem' + (p.soft ? ' soft' : '') + '">' +
+          '<span class="problem-idx" aria-hidden="true">' + (p.soft ? '!' : (i + 1)) + '</span>' +
+          '<div><span class="problem-type">' + esc(p.type) + '</span>' +
+          (p.soft ? '<span class="soft-tag">建议收紧</span>' : '') +
+          '<div class="problem-msg">' + esc(p.detail) + '</div></div>' +
+          '</div>';
+      }).join('') +
+      '</div>';
+  }
+
+  function correctionHtml(claim) {
+    if (!claim.problems.length) return '';
+    var soft = claim.verdict === 'warn';
+    if (!claim.correction) {
+      return '<div class="correction-box' + (soft ? ' is-soft' : '') + '">' +
+        '<div class="c-head"><h4>' + (soft ? '收紧建议' : '改写建议') + '</h4></div>' +
+        '<p class="correction-text">' + esc(claim.note) + '</p>' +
+        '<p class="correction-note">这一句无法只换一处词来修正，建议对着下方史料重写。</p>' +
+        '</div>';
+    }
+    return '<div class="correction-box' + (soft ? ' is-soft' : '') + '">' +
+      '<div class="c-head"><h4>' + (soft ? '收紧建议 · 最小改写' : '最小改写建议') + '</h4>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-copy="' + esc(claim.correction) + '">复制改写</button></div>' +
+      '<p class="correction-text">' + esc(claim.correction) + '</p>' +
+      '<p class="correction-note">只改动有问题的部分，尽量保留原句结构。' +
+      (soft ? ' 这一处是建议而非硬性纠错。' : '') + '</p>' +
+      '</div>';
+  }
+
+  function evidenceHtml(ids) {
+    if (!ids.length) {
+      return '<div class="unknown-note"><b>馆藏未覆盖。</b>本馆 17 站史料中没有可以直接支撑或反驳这句话的记载。' +
+        '机器不会硬判对错，也不会编造出处；建议补充可靠来源，或向老师、党史资料求证。</div>';
+    }
+    return '<div class="evidence-list">' + ids.map(function (id) {
+      var row = ROWS[id];
+      if (!row) return '';
+      var url = row[8] || '';
+      var name = row[7] || '公开党史资料';
+      return '<div class="evidence-card">' +
+        '<div class="evidence-no">No.' + pad2(id + 1) + '<small>档案</small></div>' +
+        '<div class="evidence-main">' +
+        '<h5>' + esc(row[2]) + '<span>' + esc(row[1]) + ' · ' + esc(row[0]) + '</span></h5>' +
+        '<p>' + esc(row[3]) + '</p>' +
+        '<div class="evidence-src"><span>出处</span>' +
+        (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(name) + ' ↗</a>' : '<span>' + esc(name) + '</span>') +
+        '</div></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function claimBodyHtml(claim, multi, idx) {
+    var head = '';
+    if (multi) {
+      head = '<div class="claim-head">' +
+        '<span class="mini-verdict" data-v="' + esc(claim.verdict) + '">' + esc(claimVerdictLabel(claim)) + '</span>' +
+        '<p class="claim-text">' + esc(claim.text) + '</p></div>';
+    }
+    var evLabel = claim.verdict === 'unknown' ? '馆藏情况' : '馆藏依据';
+    return '<div class="claim">' + head +
+      problemsHtml(claim) +
+      correctionHtml(claim) +
+      (claim.verdict === 'unknown' ? '' : '<div class="result-block"><h4>' + evLabel + ' <span class="count">' + claim.evidence.length + '</span></h4></div>') +
+      (claim.verdict === 'unknown' ? '<div class="result-block">' : '') +
+      evidenceHtml(claim.evidence) +
+      (claim.verdict === 'unknown' ? '</div>' : '') +
+      '</div>';
+  }
+
+  function renderResult(res) {
+    var ov = res.overall;
+    var stamp = STAMP[ov.key] || STAMP.unknown;
+    var multi = res.claims.length > 1;
+    var quote = multi ? res.text : res.claims[0].text;
+    var html = '<div class="result-head">' +
+      '<div class="verdict-stamp" data-v="' + stamp.v + '" aria-hidden="true">' + stamp.text + '</div>' +
+      '<div class="result-headline">' +
+      '<p class="result-eyebrow">核查结论 · 共 ' + res.claims.length + ' 句</p>' +
+      '<h3 class="result-verdict-text" data-v="' + stamp.v + '">' + esc(ov.label) + '</h3>' +
+      '<p class="result-quote">' + esc(quote) + '</p>' +
+      '</div></div>';
+
+    res.claims.forEach(function (claim, i) {
+      html += claimBodyHtml(claim, multi, i);
+    });
+
+    html += '<p class="result-footnote">' + esc(res.claims.map(function (c) { return c.note; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(' ')) +
+      '<br>规则引擎 v' + esc(FC.version) + ' · 仅对照本馆 17 站史料；“馆藏未覆盖”不等于错误，只表示本馆没有收录。</p>';
+
+    resultBox.innerHTML = html;
+    resultBox.scrollTop = 0;
+    $('resultMode').textContent = ov.label;
+  }
+
+  function resetResult() {
+    resultBox.innerHTML = EMPTY_HTML;
+    $('resultMode').textContent = '等待输入';
+    setInputState('等待输入');
+    state.lastQuery = '';
+    state.lastResult = null;
+  }
+
+  function abortAI(resetText) {
+    if (state.aiAbort) {
+      try { state.aiAbort.abort(); } catch (e) { /* 忽略 */ }
+      state.aiAbort = null;
+    }
+    state.aiBusy = false;
+    var btn = $('aiBtn');
+    if (btn) { btn.disabled = false; btn.textContent = '请 AI 挑刺'; }
+    if (resetText) {
+      state.aiText = '';
+      $('aiOutput').innerHTML = '';
+    }
+  }
+
+  /* ---------- 核查主流程 ---------- */
+  function runCheck(opts) {
+    opts = opts || {};
+    var text = statement.value.trim();
+    if (!text) {
+      showToast('先写一句要核查的话，或点一条示例。');
+      statement.focus();
+      return null;
+    }
+    abortAI(true);
+    var res = FC.check(text, ROWS);
+    state.lastQuery = text;
+    state.lastResult = res;
+    setInputState(res.claims.length > 1 ? '已核查 · ' + res.claims.length + ' 句' : '已核查');
+    renderResult(res);
+    if (opts.scroll) scrollToWorkbench();
+    return res;
+  }
+
+  function clearAll() {
+    abortAI(true);
+    statement.value = '';
+    updateCount();
+    resetResult();
+    statement.focus();
+    showToast('已清空。');
+  }
+
+  /* ---------- 谣言变形记 ---------- */
+  function mutationHtml() {
+    return FC.decks.mutation.map(function (m) {
+      var c = FC.check(m.text, ROWS).claims[0];
+      var v = c.verdict;
+      var selected = state.mutationSelected === m.step;
+      var effect = m.step === 0 ? '这一步与馆藏一致，是可以核对的起点。' :
+        '判定：' + verdictLabel(v) + '。' + (m.tag || '');
+      return '<button type="button" role="listitem" class="mutation-step' + (selected ? ' is-selected' : '') + '" ' +
+        'data-step="' + m.step + '" data-verdict="' + esc(v) + '" aria-pressed="' + selected + '">' +
+        '<span class="mutation-dot" aria-hidden="true">' + m.step + '</span>' +
+        '<span class="mutation-card" data-v="' + esc(v) + '">' +
+        '<span class="m-label"><b>S' + m.step + ' · ' + esc(m.label) + '</b><span class="m-verdict">' + esc(verdictLabel(v)) + '</span></span>' +
+        '<p>' + esc(m.text) + '</p>' +
+        '<span class="mutation-effect"><b>' + esc(m.tag) + '</b> · ' + esc(m.reach) + '</span>' +
+        '</span></button>';
+    }).join('');
+  }
+
+  function selectMutation(step) {
+    state.mutationSelected = step;
+    var list = FC.decks.mutation;
+    var m = list[step];
+    if (!m) return;
+    var c = FC.check(m.text, ROWS).claims[0];
+    var v = c.verdict;
+    Array.prototype.forEach.call(document.querySelectorAll('.mutation-step'), function (el) {
+      var on = Number(el.getAttribute('data-step')) === step;
+      el.classList.toggle('is-selected', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var title, desc;
+    if (v === 'true') {
+      title = '这一步 · 与馆藏一致';
+      desc = '限定完整：' + (m.step === 0 ? '中央红军' : m.label) + '，可以核对。';
+    } else if (step === 1) {
+      title = '第 1 次转发开始失真';
+      desc = '限定丢失：“中央红军”→“红军”，判定从“一致”降为“表述需收紧”。';
+    } else {
+      title = m.label + ' · ' + verdictLabel(v);
+      desc = (m.tag || '') + '：' + (m.note || '');
+    }
+    $('driftTitle').textContent = title;
+    $('driftDesc').textContent = desc;
+  }
+
+  function renderMutation() {
+    $('mutationGrid').innerHTML = mutationHtml();
+    selectMutation(state.mutationSelected);
+  }
+
+  function sendMutation() {
+    var m = FC.decks.mutation[state.mutationSelected];
+    if (!m) return;
+    setStatement(m.text);
+    runCheck({ scroll: true });
+    showToast('已把 S' + m.step + ' 送回核查台。');
+  }
+
+  /* ---------- 红队挑战 ---------- */
+  function renderRedteam() {
+    $('redteamGrid').innerHTML = FC.decks.redteam.map(function (r) {
+      var caught = !!state.caught[r.id];
+      var missed = !!state.missed[r.id];
+      var cls = caught ? ' is-caught' : (missed ? ' is-missed' : '');
+      var go = caught ? '已识破' : (missed ? '漏网' : '核查');
+      return '<button type="button" class="rt-row' + cls + '" data-rt="' + esc(r.id) + '">' +
+        '<span class="rt-code">' + esc(r.id.toUpperCase()) + '</span>' +
+        '<span class="rt-main"><span class="rt-tech">' + esc(r.tech) + '型失真</span><p>' + esc(r.text) + '</p></span>' +
+        '<span class="rt-go">' + go + '</span></button>';
+    }).join('');
+    updateRedteamProgress();
+  }
+
+  function updateRedteamProgress() {
+    var total = FC.decks.redteam.length;
+    var done = Object.keys(state.caught).length + Object.keys(state.missed).length;
+    var caught = Object.keys(state.caught).length;
+    $('rtDone').textContent = String(done);
+    $('rtBar').style.width = total ? Math.round(done / total * 100) + '%' : '0';
+    if (done === 0) $('rtNote').textContent = '点任意一条开始';
+    else if (done === total && caught === total) $('rtNote').textContent = '全部识破：' + caught + ' / ' + total;
+    else if (done === total) $('rtNote').textContent = '已完成：识破 ' + caught + ' / ' + total;
+    else $('rtNote').textContent = '已识破 ' + caught + ' 条';
+  }
+
+  function runRedteam(id) {
+    var item = FC.decks.redteam.filter(function (r) { return r.id === id; })[0];
+    if (!item) return;
+    setStatement(item.text);
+    var res = runCheck();
+    if (!res) return;
+    var v = res.overall.key;
+    var busted = v === 'false' || v === 'warn';
+    delete state.caught[id];
+    delete state.missed[id];
+    if (busted) state.caught[id] = true; else state.missed[id] = true;
+    renderRedteam();
+    scrollToWorkbench();
+    showToast(busted ? '识破：' + item.tech + '型失真 → ' + verdictLabel(res.claims[0].verdict) : '这一条被放过了，看看它哪里出了问题。');
+  }
+
+  /* ---------- 馆藏 ---------- */
+  function archiveSentence(row) {
+    var parts = String(row[3] || '').split('。').map(function (s) { return s.trim(); }).filter(Boolean);
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i] + '。';
+      if (s.length < 8) continue;
+      var c = FC.check(s, ROWS).claims[0];
+      if (c.verdict === 'true') return s;
+    }
+    return parts.length ? parts[0] + '。' : '';
+  }
+
+  function renderArchive() {
+    $('archiveList').innerHTML = ROWS.map(function (row, i) {
+      var url = row[8] || '';
+      return '<article class="arch-row">' +
+        '<div class="arch-date">' + esc(row[1]) + '<span>档案 NO.' + pad2(i + 1) + '</span></div>' +
+        '<div class="arch-main">' +
+        '<div class="arch-title"><h4>' + esc(row[2]) + '</h4></div>' +
+        '<p class="arch-story">' + esc(row[3]) + '</p>' +
+        '</div>' +
+        '<div class="arch-side">' +
+        '<span class="arch-src">出处 · ' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(row[7]) + ' ↗</a>' : esc(row[7])) + '</span>' +
+        '<button class="btn btn-ghost btn-sm arch-btn" type="button" data-arch="' + i + '">带入工作台 ↑</button>' +
+        '</div></article>';
+    }).join('');
+  }
+
+  function sendArchive(idx) {
+    var row = ROWS[idx];
+    if (!row) return;
+    var s = archiveSentence(row);
+    if (!s) return;
+    setStatement(s);
+    runCheck({ scroll: true });
+    showToast('已带入 No.' + pad2(idx + 1) + ' ' + row[0] + ' 的史料表述。');
+  }
+
+  /* ---------- AI 审稿（可选，SSE 流式） ---------- */
+  function buildAIPrompt(text, res) {
+    var lines = [];
+    lines.push('请作为“赓续长征 · 史料核查台”的审稿人，复核下面这条说法的规则核查结果。');
+    lines.push('');
+    lines.push('【原句】' + text);
+    lines.push('【规则引擎结论】' + res.overall.label);
+    res.claims.forEach(function (c, i) {
+      lines.push('【第 ' + (i + 1) + ' 句】' + c.text);
+      lines.push('  判定：' + c.verdictLabel);
+      if (c.problems.length) {
+        c.problems.forEach(function (p) {
+          lines.push('  问题（' + p.type + (p.soft ? '·建议收紧' : '') + '）：' + p.detail);
+        });
+      } else {
+        lines.push('  问题：未发现。');
+      }
+      if (c.correction) lines.push('  引擎改写建议：' + c.correction);
+      if (c.evidence.length) {
+        lines.push('  馆藏依据：' + c.evidence.map(function (id) {
+          var row = ROWS[id];
+          return row ? 'No.' + pad2(id + 1) + ' ' + row[2] + '（' + row[1] + '）' : '';
+        }).filter(Boolean).join('；'));
+      } else {
+        lines.push('  馆藏依据：无（未覆盖）。');
+      }
+    });
+    lines.push('');
+    lines.push('请只输出 3 到 5 条审稿意见，按“1. … 2. …”编号，每条不超过 60 字。重点回答：');
+    lines.push('（1）规则引擎有没有漏掉明显的问题？（2）改写建议会不会改过头、或者改动不够？（3）哪个限定词还可以再准确一点？');
+    lines.push('硬性要求：不得编造馆藏之外的史实、年份、地点或引文；不确定就明确说“不确定”。不要重复输出原句，不要写客套话。');
+    return lines.join('\n');
+  }
+
+  function parseSSE(chunk) {
+    var data = '';
+    chunk.split(/\r?\n/).forEach(function (line) {
+      if (line.indexOf('data:') === 0) data += line.slice(5).trim();
+    });
+    if (!data) return null;
+    try { return JSON.parse(data); } catch (e) { return null; }
+  }
+
+  function renderAIError(msg) {
+    var out = $('aiOutput');
+    out.innerHTML = '';
+    var meta = document.createElement('span');
+    meta.className = 'ai-meta';
+    meta.textContent = 'AI 审稿 · 不可用';
+    var p = document.createElement('p');
+    p.className = 'ai-error';
+    p.textContent = msg;
+    out.appendChild(meta);
+    out.appendChild(p);
+  }
+
+  function askAI() {
+    if (state.aiBusy) return;
+    var text = statement.value.trim();
+    if (!text) {
+      showToast('先写一句要核查的话。');
+      statement.focus();
+      return;
+    }
+    if (location.protocol === 'file:') {
+      renderAIError('当前是本地文件预览，无法连接审稿接口。用 python guide.py 启动本地服务后再打开本页即可试用；规则核查本身不受影响。');
+      return;
+    }
+    var res = state.lastResult;
+    if (!res || state.lastQuery !== text) res = runCheck();
+    if (!res) return;
+
+    abortAI(true);
+    state.aiBusy = true;
+    var btn = $('aiBtn');
+    btn.disabled = true;
+    btn.textContent = '审稿中…';
+    var out = $('aiOutput');
+    out.innerHTML = '';
+    var meta = document.createElement('span');
+    meta.className = 'ai-meta';
+    meta.textContent = 'AI 审稿 · 流式输出';
+    var textEl = document.createElement('div');
+    textEl.className = 'ai-text streaming';
+    out.appendChild(meta);
+    out.appendChild(textEl);
+    state.aiText = '';
+
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    state.aiAbort = controller;
+    var finalAnswer = '';
+    var gotAnswer = false;
+    var gotError = '';
+    var retrievalMode = false;
+
+    function setStreaming(on) {
+      textEl.classList.toggle('streaming', !!on);
+    }
+
+    function handleEvent(ev) {
+      if (!ev || typeof ev !== 'object') return;
+      var type = ev.type || '';
+      if (type === 'thought' || type === 'token') {
+        if (gotAnswer) return;
+        state.aiText += String(ev.content || '');
+        textEl.textContent = state.aiText;
+        out.scrollTop = out.scrollHeight;
+      } else if (type === 'answer') {
+        gotAnswer = true;
+        if (ev.mode === 'retrieval') retrievalMode = true;
+        finalAnswer = String(ev.content || '');
+        state.aiText = finalAnswer || state.aiText;
+        textEl.textContent = state.aiText;
+      } else if (type === 'error') {
+        gotError = String(ev.content || ev.error || ev.message || '审稿接口返回了错误');
+      }
+    }
+
+    function finish() {
+      state.aiBusy = false;
+      state.aiAbort = null;
+      btn.disabled = false;
+      btn.textContent = '请 AI 挑刺';
+      if (gotError) {
+        renderAIError('审稿失败：' + gotError + '。规则核查结果不受影响。');
+        return;
+      }
+      if (!state.aiText.trim()) {
+        renderAIError('审稿接口没有返回内容。规则核查结果不受影响，可以稍后重试。');
+        return;
+      }
+      setStreaming(false);
+      if (retrievalMode) {
+        meta.textContent = '服务端未配置模型 · 以下只是史料检索结果，不是 AI 审稿意见';
+        textEl.classList.add('is-retrieval');
+      } else {
+        meta.textContent = 'AI 审稿 · 仅供参考，史实判断以馆藏依据为准';
+      }
+    }
+
+    var headers = { 'Content-Type': 'application/json' };
+    if (API_TOKEN) headers['X-API-Key'] = API_TOKEN;
+    fetch('/api/agent/chat', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({ message: buildAIPrompt(text, res), history: [] }),
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      if (response.status === 401) throw new Error('HTTP 401 未授权访问，请使用带访问令牌的链接');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (!response.body || !response.body.getReader) {
+        return response.text().then(function (all) {
+          all.split(/\r?\n\r?\n/).forEach(function (chunk) { handleEvent(parseSSE(chunk)); });
+        });
+      }
+      var reader = response.body.getReader();
+      var decoder = new TextDecoder('utf-8');
+      var buf = '';
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) {
+            buf += decoder.decode();
+            if (buf.trim()) {
+              buf.split(/\r?\n\r?\n/).forEach(function (chunk) { handleEvent(parseSSE(chunk)); });
+            }
+            return;
+          }
+          buf += decoder.decode(r.value, { stream: true });
+          var idx;
+          while ((idx = buf.indexOf('\n\n')) >= 0) {
+            var chunk = buf.slice(0, idx);
+            buf = buf.slice(idx + 2);
+            handleEvent(parseSSE(chunk));
+          }
+          return pump();
+        });
+      }
+      return pump();
+    }).then(finish).catch(function (err) {
+      if (err && err.name === 'AbortError') return;
+      state.aiBusy = false;
+      state.aiAbort = null;
+      btn.disabled = false;
+      btn.textContent = '请 AI 挑刺';
+      renderAIError('连接不上审稿接口（' + (err && err.message ? err.message : '网络错误') + '）。如果正在本地预览或服务未配置模型，请用 python guide.py 启动服务后再试；规则核查结果不受影响。');
+    });
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function init() {
+    renderSamples();
+    bindTabs();
+    renderMutation();
+    renderRedteam();
+    renderArchive();
+    updateCount();
+
+    statement.addEventListener('input', updateCount);
+    statement.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCheck();
+      }
+    });
+    $('runBtn').addEventListener('click', function () { runCheck(); });
+    $('clearBtn').addEventListener('click', clearAll);
+    $('aiBtn').addEventListener('click', askAI);
+
+    $('samples').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-sample]');
+      if (!btn) return;
+      var idx = Number(btn.getAttribute('data-sample'));
+      var s = FC.decks.samples[idx];
+      if (!s) return;
+      setStatement(s.text);
+      runCheck();
+    });
+
+    $('mutationGrid').addEventListener('click', function (e) {
+      var stepBtn = e.target.closest('.mutation-step');
+      if (!stepBtn) return;
+      selectMutation(Number(stepBtn.getAttribute('data-step')));
+    });
+    $('mutationSend').addEventListener('click', sendMutation);
+
+    $('redteamGrid').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-rt]');
+      if (!row) return;
+      runRedteam(row.getAttribute('data-rt'));
+    });
+
+    $('archiveList').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-arch]');
+      if (!btn) return;
+      sendArchive(Number(btn.getAttribute('data-arch')));
+    });
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      var value = btn.getAttribute('data-copy') || '';
+      function ok() { showToast('已复制改写建议。'); }
+      function fail() { showToast('复制失败，请手动选中改写文字。'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(ok).catch(function () {
+          fallbackCopy(value) ? ok() : fail();
+        });
+      } else {
+        fallbackCopy(value) ? ok() : fail();
+      }
+    });
+
+    // 移动端目录
+    var navToggle = $('navToggle');
+    var topnav = $('topnav');
+    if (navToggle && topnav) {
+      navToggle.addEventListener('click', function () {
+        var open = topnav.classList.toggle('is-open');
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      topnav.addEventListener('click', function (e) {
+        if (e.target.closest('a')) {
+          topnav.classList.remove('is-open');
+          navToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && topnav.classList.contains('is-open')) {
+          topnav.classList.remove('is-open');
+          navToggle.setAttribute('aria-expanded', 'false');
+          navToggle.focus();
+        }
+      });
+    }
+  }
+
+  function fallbackCopy(value) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+  <noscript>
+    <p style="text-align:center;padding:20px;">核查台需要启用 JavaScript 才能工作，请启用后刷新页面。</p>
+  </noscript>
+</body>
+</html>
