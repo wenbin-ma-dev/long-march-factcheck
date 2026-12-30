@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-12-30T14:10:44.672Z",
+  "runtime": "Chromium V8 (Playwright)",
+  "total": 50,
+  "passed": 50,
+  "pass_rate": 100,
+  "by_group": {
+    "unknown_trap": {
+      "pass": 10,
+      "total": 10
+    },
+    "zh_date": {
+      "pass": 8,
+      "total": 8
+    },
+    "negation": {
+      "pass": 8,
+      "total": 8
+    },
+    "location": {
+      "pass": 8,
+      "total": 8
+    },
+    "unverified_detail": {
+      "pass": 10,
+      "total": 10
+    },
+    "multi_event": {
+      "pass": 6,
+      "total": 6
+    }
+  },
+  "failures": []
+}

@@ -761,7 +761,7 @@
       'caution': '表述需收紧',
       'warn': '表述需收紧',
       'true': '与馆藏记载一致',
-      'unknown': '馆藏未覆盖'
+      'unknown': '证据不足 · 馆藏未覆盖'
     };
     var lines = [
       '# 《赓续·长征》史料核查留痕报告单',
@@ -783,8 +783,8 @@
       if (c.problems && c.problems.length) {
         lines.push('- **问题定位**：' + c.problems.map(function (p) { return '[' + p.type + '] ' + p.detail; }).join('；'));
       }
-      if (c.rewrite) {
-        lines.push('- **建议最小改写**：' + c.rewrite);
+      if (c.correction) {
+        lines.push('- **建议最小改写**：' + c.correction);
       }
       if (c.evidence && c.evidence.length) {
         var srcs = c.evidence.map(function (id) {
@@ -820,27 +820,71 @@
     if (!svg || !rows || !rows.length) return;
     var activeIdx = 15; // 默认高亮 吴起镇
 
+    function escSvg(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function pickCanonicalStmt(row) {
+      var FC = window.FC;
+      var parts = String(row[3] || '').split('。').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (FC) {
+        for (var i = 0; i < parts.length; i++) {
+          var s = parts[i] + '。';
+          if (s.length < 8) continue;
+          var c = FC.check(s, rows).claims[0];
+          if (c && c.verdict === 'true') return s;
+        }
+      }
+      return parts.length ? (parts[0] + '。') : String(row[3] || '');
+    }
+
+    function hasCoords(r) {
+      return r && typeof r[9] === 'number' && typeof r[10] === 'number' && isFinite(r[9]) && isFinite(r[10]);
+    }
+
     function draw() {
-      var pts = rows.map(function (r) { return [r[9], r[10]]; });
-      var poly = pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+      var valid = [];
+      rows.forEach(function (r, idx) {
+        if (hasCoords(r)) valid.push({ r: r, idx: idx, x: r[9], y: r[10] });
+      });
+      var mainPts = valid.filter(function (v) { return v.idx <= 15; }).map(function (v) { return v.x + ',' + v.y; }).join(' ');
       var parts = [];
       parts.push('<defs><linearGradient id="lmGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8d221b"/><stop offset="100%" stop-color="#c39a58"/></linearGradient></defs>');
-      parts.push('<polyline points="' + poly + '" fill="none" stroke="url(#lmGrad)" stroke-width="2.6" stroke-dasharray="6 4" opacity="0.82"/>');
+      if (mainPts) {
+        parts.push('<polyline points="' + mainPts + '" fill="none" stroke="url(#lmGrad)" stroke-width="2.6" stroke-dasharray="6 4" opacity="0.86"/>');
+      }
+      var wuqiNode = valid.filter(function (v) { return v.idx === 15; })[0];
+      var huiningNode = valid.filter(function (v) { return v.idx === 16; })[0];
+      if (wuqiNode && huiningNode) {
+        parts.push('<line x1="' + wuqiNode.x + '" y1="' + wuqiNode.y + '" x2="' + huiningNode.x + '" y2="' + huiningNode.y + '" stroke="#b23228" stroke-width="1.6" stroke-dasharray="3 4" opacity="0.58"/>');
+      }
 
-      rows.forEach(function (r, idx) {
-        var x = r[9], y = r[10];
+      valid.forEach(function (v) {
+        var r = v.r, idx = v.idx, x = v.x, y = v.y;
         var isWuqi = idx === 15;
         var isHuining = idx === 16;
         var isActive = idx === activeIdx;
         var fill = isHuining ? '#b23228' : (isWuqi ? '#a2671b' : '#334037');
-        parts.push('<g class="rm-node" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + r[0] + ' ' + r[1] + '">');
+        parts.push('<g class="rm-node" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + escSvg(r[0] + ' ' + r[1]) + '">');
         if (isWuqi || isHuining || isActive) {
-          parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (isActive ? 13 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" stroke-dasharray="' + (isActive ? 'none' : '3 2') + '" opacity="0.65"/>');
+          parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (isActive ? 13 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" stroke-dasharray="' + (isActive ? 'none' : '3 2') + '" opacity="0.72"/>');
         }
         parts.push('<circle class="dot-main" cx="' + x + '" cy="' + y + '" r="' + (isWuqi || isHuining ? 6 : 4.2) + '" fill="' + fill + '" stroke="#fbf8f0" stroke-width="1.8"/>');
         if (idx === 0 || idx === 1 || idx === 5 || idx === 6 || idx === 7 || idx === 15 || idx === 16 || isActive) {
-          var dy = (idx === 15) ? -12 : ((idx === 6) ? 16 : -10);
-          parts.push('<text x="' + x + '" y="' + (y + dy) + '" text-anchor="middle" font-size="11" font-weight="' + (isWuqi || isHuining || isActive ? '700' : '500') + '" fill="#1c2620">' + r[0] + '</text>');
+          var dx = 0, dy = -12, anchor = 'middle';
+          if (idx === 0) { dy = 24; }
+          else if (idx === 1) { dx = 10; dy = 18; anchor = 'start'; }
+          else if (idx === 5) { dx = 12; dy = 4; anchor = 'start'; }
+          else if (idx === 6) { dx = -12; dy = 4; anchor = 'end'; }
+          else if (idx === 7) { dx = -12; dy = 4; anchor = 'end'; }
+          else if (idx === 15) { dy = -19; }
+          else if (idx === 16) { dx = -4; dy = -17; anchor = 'middle'; }
+          else if (idx === 2 || idx === 3 || idx === 4) { dx = 0; dy = -16; }
+          else if (idx >= 8 && idx <= 12) { dx = -12; dy = 4; anchor = 'end'; }
+          else if (idx === 13 || idx === 14) { dy = 20; }
+          parts.push('<text x="' + (x + dx) + '" y="' + (y + dy) + '" text-anchor="' + anchor + '" font-size="11" font-weight="' + (isWuqi || isHuining || isActive ? '700' : '500') + '" fill="#1c2620">' + escSvg(r[0]) + '</text>');
         }
         parts.push('</g>');
       });
@@ -854,7 +898,7 @@
       var t = byId('riTitle'), b = byId('riBody'), btn = byId('riSendBtn');
       if (t) t.textContent = r[0] + ' · ' + r[1];
       if (b) b.textContent = r[3];
-      if (btn) btn.setAttribute('data-stmt', r[5] ? (r[1].replace('.', '年') + '月，' + r[5] + '。') : r[3]);
+      if (btn) btn.setAttribute('data-stmt', pickCanonicalStmt(r));
       draw();
     }
 
@@ -863,14 +907,25 @@
       if (g) select(Number(g.getAttribute('data-idx')));
     });
 
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        var g = e.target.closest('.rm-node');
+        if (g) {
+          e.preventDefault();
+          select(Number(g.getAttribute('data-idx')));
+        }
+      }
+    });
+
     var sendBtn = byId('riSendBtn');
     if (sendBtn) {
       sendBtn.addEventListener('click', function () {
         var ta = byId('statement');
         var runBtn = byId('runBtn');
-        var stmt = sendBtn.getAttribute('data-stmt') || (rows[activeIdx] ? rows[activeIdx][3] : '');
+        var stmt = sendBtn.getAttribute('data-stmt') || (rows[activeIdx] ? pickCanonicalStmt(rows[activeIdx]) : '');
         if (ta) {
           ta.value = stmt;
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
           ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (runBtn) runBtn.click();
           setTimeout(updateMetrics, 80);
@@ -986,7 +1041,246 @@
     setTimeout(measureRun, 120);
     var rb = document.getElementById('runBtn');
     var da = document.getElementById('demoArticleBtn');
+    var ta = document.getElementById('statement');
+    if (ta) ta.addEventListener('input', measureRun);
     if (rb) rb.addEventListener('click', function () { setTimeout(measureRun, 30); });
     if (da) da.addEventListener('click', function () { setTimeout(measureRun, 40); });
+  });
+})();
+
+
+/* ========== v5.0 升级：自主规划调度与多来源交叉对读渲染 ========== */
+(function () {
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderAgentTrace() {
+    var ta = document.getElementById('statement');
+    var stepsEl = document.getElementById('atSteps');
+    var srcEl = document.getElementById('atSources');
+    var badgeEl = document.getElementById('atBadge');
+    var FC = window.FC, rows = window.__ROWS__, pack = window.__CARDS__ || {};
+    if (!ta || !stepsEl || !srcEl || !FC || !rows) return;
+    var text = ta.value.trim();
+    if (!text) {
+      stepsEl.innerHTML = '<div class="at-step"><span class="at-tool">idle</span><span>等待输入待核文本</span></div>';
+      srcEl.innerHTML = '';
+      return;
+    }
+    var res = FC.check(text, rows);
+    var claims = res.claims || [];
+    var evIds = res.evidenceIds || [];
+    var hasMultiDate = /1934|1935|1936|一九三四|一九三五|一九三六/.test(text) && (FC.parseDates(text).length >= 2 || /吴起|会宁|将台堡/.test(text));
+    var hasDraft = claims.length >= 2;
+    var hasFlags = claims.some(function (c) { return c.problems && c.problems.length > 0; });
+
+    var plan = [];
+    plan.push(['search_evidence', '以原文检索 17 站馆藏索引（命中 ' + evIds.length + ' 站），保留未命中项。']);
+    if (evIds.length === 1) {
+      plan.push(['read_station', '仅命中单站「' + rows[evIds[0]][0] + '」，先读取上下文确认边界。']);
+    }
+    if (evIds.length > 0) {
+      plan.push(['cross_check', '逐句对读主来源与第二独立权威来源（共 ' + claims.length + ' 句）。']);
+    }
+    if (hasMultiDate) {
+      plan.push(['compare_dates', '检测到关键年份或会师节点，对照 1935 与 1936 两次表述范围。']);
+    }
+    if (FC.parseDates(text).length >= 2) {
+      plan.push(['analyze_timeline', '检测到多个时间节点，执行顺序与日期一致性校验。']);
+    }
+    if (hasFlags) {
+      plan.push(['verify_fact', '发现待核疑点，定位时间/主体/地点/范围/限定/否定问题。']);
+    }
+    if (hasDraft) {
+      plan.push(['evaluate_draft', '多句稿件模式：输出逐句核查结论与最小改写建议。']);
+    }
+    if (!evIds.length) {
+      plan.push(['finish', '未命中 17 站馆藏，诚实标注「馆藏未覆盖」，不推断真伪。']);
+    } else {
+      plan.push(['finish', '证据与复核已完备，输出可溯源结论。']);
+    }
+
+    if (badgeEl) badgeEl.textContent = '本次规划 ' + plan.length + ' 步 · 命中 ' + evIds.length + ' 站双源档案';
+    stepsEl.innerHTML = plan.map(function (item) {
+      return '<div class="at-step"><span class="at-tool">' + esc(item[0]) + '</span><span>' + esc(item[1]) + '</span></div>';
+    }).join('');
+
+    var cardsMap = pack.cards || {};
+    var sourcesMap = pack.sources || {};
+    var showIds = evIds.slice(0, 3);
+    if (!showIds.length) {
+      srcEl.innerHTML = '<div class="at-card"><div class="at-card-title">多来源状态</div><p>馆藏 17 站未收录相关条目，未触发双源对读。</p></div>';
+      return;
+    }
+    srcEl.innerHTML = showIds.map(function (id) {
+      var r = rows[id];
+      var name = r[0];
+      var c = cardsMap[name];
+      if (!c) {
+        return '<div class="at-card"><div class="at-card-title">' + esc(name) + '（' + esc(r[1]) + '）</div><p>' + esc(r[3]) + '</p><a href="' + esc(r[8]) + '" target="_blank" rel="noopener">' + esc(r[7]) + '</a></div>';
+      }
+      var secKey = c[0], secText = c[1], shared = c[2], limit = c[3];
+      var secInfo = sourcesMap[secKey] || ['第二独立来源', ''];
+      return '<div class="at-card">'
+        + '<div class="at-card-title">' + esc(name) + ' · 双源交叉对读</div>'
+        + '<p><strong>共同记载：</strong>' + esc(shared) + '</p>'
+        + '<p><strong>主来源：</strong><a href="' + esc(r[8]) + '" target="_blank" rel="noopener">' + esc(r[7]) + '</a></p>'
+        + '<p><strong>第二来源：</strong>' + (secInfo[1] ? '<a href="' + esc(secInfo[1]) + '" target="_blank" rel="noopener">' + esc(secInfo[0]) + '</a>' : esc(secInfo[0])) + '（' + esc(secText) + '）</p>'
+        + '<p class="at-limit"><strong>口径边界：</strong>' + esc(limit) + '</p>'
+        + '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(renderAgentTrace, 150);
+    ['runBtn', 'demoArticleBtn', 'riSendBtn', 'clearBtn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { setTimeout(renderAgentTrace, 60); });
+    });
+    var ta = document.getElementById('statement');
+    if (ta) ta.addEventListener('input', renderAgentTrace);
+  });
+})();
+
+
+/* ========== v5.2 升级：前端直接调用 POST /api/plan（含 token 鉴权与离线回退） ========== */
+(function () {
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function getApiToken() {
+    try {
+      return (new URLSearchParams(window.location.search)).get('token') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function renderServerPlan(data, usedModel) {
+    var stepsEl = document.getElementById('atSteps');
+    var srcEl = document.getElementById('atSources');
+    var badgeEl = document.getElementById('atBadge');
+    var notesEl = document.getElementById('atNotes');
+    if (!stepsEl || !srcEl || !data) return;
+
+    var steps = Array.isArray(data.steps) ? data.steps : [];
+    var failures = Array.isArray(data.failures) ? data.failures : [];
+    var notes = Array.isArray(data.notes) ? data.notes : [];
+    var evidence = Array.isArray(data.evidence) ? data.evidence : [];
+    var claims = Array.isArray(data.claims) ? data.claims : [];
+
+    if (badgeEl) {
+      badgeEl.className = 'at-badge is-live';
+      badgeEl.textContent = '在线 /api/plan · ' + (usedModel && !failures.length ? '模型+规则规划' : '规则规划') + ' · ' + steps.length + ' 步';
+    }
+
+    var noteLines = [];
+    if (failures.length) noteLines.push('回退提示：' + failures.join('；'));
+    if (notes.length) noteLines.push(notes.join(' '));
+    if (claims.length) {
+      noteLines.push('服务端判定：' + claims.map(function (c, idx) {
+        return '句' + (idx + 1) + '「' + (c.status || '待核') + '」';
+      }).join(' · '));
+    }
+    if (notesEl) notesEl.textContent = noteLines.join(' ｜ ');
+
+    if (steps.length) {
+      stepsEl.innerHTML = steps.map(function (st) {
+        var extra = [];
+        if (st.stations && st.stations.length) extra.push('站点：' + st.stations.join('、'));
+        if (typeof st.flags === 'number' && st.flags > 0) extra.push('疑点：' + st.flags);
+        return '<div class="at-step">'
+          + '<span class="at-tool">' + esc(st.tool || 'step') + '</span>'
+          + '<span><strong>' + esc(st.label || '') + '</strong>'
+          + (st.by ? '<span class="at-by">' + esc(st.by) + '</span>' : '')
+          + ' — ' + esc(st.reason || '')
+          + (extra.length ? '（' + esc(extra.join('；')) + '）' : '')
+          + '</span></div>';
+      }).join('');
+    }
+
+    if (evidence.length) {
+      srcEl.innerHTML = evidence.slice(0, 4).map(function (ev) {
+        var arts = Array.isArray(ev.articles) ? ev.articles : [];
+        var artLinks = arts.map(function (a, i) {
+          var lbl = i === 0 ? '主来源' : '第二来源';
+          var link = a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title || lbl) + '</a>' : esc(a.title || lbl);
+          return '<p><strong>' + lbl + '：</strong>' + link + '</p>';
+        }).join('');
+        return '<div class="at-card">'
+          + '<div class="at-card-title">' + esc(ev.name || ev.station || '馆藏条目') + ' · 服务端双源对读</div>'
+          + (ev.shared ? '<p><strong>共同记载：</strong>' + esc(ev.shared) + '</p>' : '')
+          + artLinks
+          + (ev.limit ? '<p class="at-limit"><strong>口径边界：</strong>' + esc(ev.limit) + '</p>' : '')
+          + '</div>';
+      }).join('');
+    }
+  }
+
+  async function callApiPlan() {
+    var ta = document.getElementById('statement');
+    var btn = document.getElementById('callApiPlanBtn');
+    var chk = document.getElementById('planModelChk');
+    var badgeEl = document.getElementById('atBadge');
+    var notesEl = document.getElementById('atNotes');
+    if (!ta || !btn) return;
+
+    var text = ta.value.trim();
+    if (!text) {
+      if (notesEl) notesEl.textContent = '请先输入要核查的内容，再调用 /api/plan。';
+      return;
+    }
+
+    var isDraft = false;
+    if (window.FC) {
+      try { isDraft = (window.FC.split(text).length >= 2); } catch (e) { isDraft = false; }
+    }
+    var useModel = !!(chk && chk.checked);
+    var headers = { 'Content-Type': 'application/json' };
+    var token = getApiToken();
+    if (token) headers['X-API-Key'] = token;
+
+    btn.disabled = true;
+    btn.textContent = '规划中…';
+    if (notesEl) notesEl.textContent = '';
+
+    try {
+      if (window.location.protocol === 'file:') {
+        throw new Error('离线 file:// 环境无法请求 /api/plan，请先启动 python guide.py 后通过 http://127.0.0.1:8001/ 打开。');
+      }
+      var resp = await fetch('/api/plan', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ text: text, model: useModel, draft: isDraft })
+      });
+      if (!resp.ok) {
+        var errText = '';
+        try {
+          var ej = await resp.json();
+          errText = ej.detail || JSON.stringify(ej);
+        } catch (e) {
+          errText = 'HTTP ' + resp.status;
+        }
+        throw new Error('服务端返回 ' + resp.status + '：' + errText);
+      }
+      var data = await resp.json();
+      renderServerPlan(data, useModel);
+    } catch (err) {
+      if (badgeEl) {
+        badgeEl.className = 'at-badge is-fallback';
+        badgeEl.textContent = '已回退本地规划（未连上 /api/plan）';
+      }
+      if (notesEl) notesEl.textContent = String(err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '调用 /api/plan';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('callApiPlanBtn');
+    if (btn) btn.addEventListener('click', callApiPlan);
   });
 })();

@@ -1,4 +1,4 @@
-"""赓续·长征：史料求证智能体应用 v3。
+"""赓续·长征：史料求证智能体应用 v5.2（API 规划直连 + Fail-Closed 严格实证版）。
 
 同一个 FastAPI 服务同时提供展示主页面（核查台.html）与 NEXUS 智能体接口：
 - 配置了 DEEPSEEK_API_KEY：在线讲解与审稿由 DeepSeek 通过工具查证后生成；

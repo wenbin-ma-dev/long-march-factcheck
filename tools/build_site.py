@@ -27,7 +27,17 @@ def main() -> None:
     core = safe_script((SITE / "core.js").read_text(encoding="utf-8"))
     app = safe_script((SITE / "app.js").read_text(encoding="utf-8"))
     rows = json.loads((ROOT / "史料.json").read_text(encoding="utf-8"))
-    data_js = "window.__ROWS__ = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";"
+    import sys
+    sys.path.insert(0, str(ROOT))
+    try:
+        from evidence import sources as ev_sources, cards as ev_cards
+        cards_payload = {"sources": ev_sources, "cards": ev_cards}
+    except Exception:
+        cards_payload = {"sources": {}, "cards": {}}
+    data_js = (
+        "window.__ROWS__ = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";"
+        + "window.__CARDS__ = " + json.dumps(cards_payload, ensure_ascii=False, separators=(",", ":")) + ";"
+    )
     data_js = safe_script(data_js)
 
     html = template
@@ -45,7 +55,8 @@ def main() -> None:
     if leftovers:
         raise SystemExit(f"仍有未替换占位符：{leftovers}")
 
-    OUT.write_text(html, encoding="utf-8", newline="\n")
+    with OUT.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(html)
     print(f"Built {OUT}")
     print(f"size={OUT.stat().st_size / 1024:.1f}KB rows={len(rows)} css={len(css)} js={len(core) + len(app) + len(data_js)}")
 

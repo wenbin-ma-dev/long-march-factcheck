@@ -9,8 +9,32 @@
   // 元询问只决定输出文案，绝不关闭事实核验；句尾求证后缀先剥离再核验。
   var META = /不是|并非|而非|并未|没有|未曾|不曾|是否|是不是|对不对|对吗|吗[？?]|[？?]|不算|不能|不可|不应|不该|不要|别把|误传|误写|更正|纠正|错误|错在|区分|不同/;
   var META_TAIL = /[，,、\s]*(?:(?:请|帮忙|帮我)?(?:判断|核对|核查|辨析|区分|看看|检查一下)(?:一下)?(?:这(?:一|句|个|段)?(?:说法|表述|句子|内容))?(?:是否(?:准确|正确|错误|有误|属实)|对不对|对吗|是不是|错在哪里|错在何处)?|(?:这(?:一|句|个|段)?(?:说法|表述|句子|内容))?(?:是否(?:准确|正确|错误|有误|属实)|是不是(?:准确|正确|错误|对的|错的)|对不对|对吗|没错吧|不是吗|不能算错|算不算错|有误吗|错误吗|准确吗|正确吗|属实吗|错了吗|是不是错的|吗|呢|吧)|(?:请)?(?:区分|判断)(?:是否|是不是|有无)(?:错误|有误|准确|正确))/;
-  var NEGATION = /(?:并非|不是|不在|并未|没有|未曾|不曾|而非|不能说|不应说)[^，。；]{0,10}(?:三大主力|中央红军|红军|吴起镇|吴起|会宁|将台堡|泸定桥|金沙江|大渡河|夹金山|瑞金|沙窝|达维|首次|所有|每位|全体|1935|1936)/;
+  var NEGATION = /(?:并非|不是|不在|并未|并没有|没有|未曾|不曾|而非|不属于|从未|绝非|未在|不能说|不应说)[^，。；]{0,12}(?:三大主力|中央红军|红军|吴起镇|吴起|会宁|将台堡|泸定桥|金沙江|大渡河|夹金山|瑞金|遵义|沙窝|达维|两河口|俄界|腊子口|哈达铺|榜罗镇|首次|所有|每位|全体|1934|1935|1936|一九三四|一九三五|一九三六)/;
   var DATE_RE = /(\d{4})\s*年(?:\s*(\d{1,2})\s*月)?(?:\s*(\d{1,2})\s*日)?|(\d{1,2})\s*月(?:\s*(\d{1,2})\s*日)?/g;
+  var ZH_DIGIT = { '零':0,'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9 };
+
+  function zhNumToInt(s) {
+    if (!s) return NaN;
+    if (/^[零〇一二三四五六七八九]{4}$/.test(s)) {
+      return parseInt(s.split('').map(function (ch) { return ZH_DIGIT[ch]; }).join(''), 10);
+    }
+    if (s === '十') return 10;
+    var m = /^([一二三])?十([一二三四五六七八九])?$/.exec(s);
+    if (m) return (m[1] ? ZH_DIGIT[m[1]] : 1) * 10 + (m[2] ? ZH_DIGIT[m[2]] : 0);
+    if (s.length === 1 && ZH_DIGIT[s] !== undefined) return ZH_DIGIT[s];
+    return NaN;
+  }
+
+  function normalizeZhDates(text) {
+    return String(text || '')
+      .replace(/([零〇一二三四五六七八九]{4})\s*年/g, function (_, y) { return zhNumToInt(y) + '年'; })
+      .replace(/(三十一|三十|二十[一二三四五六七八九]|二十|十[一二三四五六七八九]|十|[一二三四五六七八九])\s*月/g, function (_, m) {
+        var n = zhNumToInt(m); return isNaN(n) ? _ : n + '月';
+      })
+      .replace(/(三十一|三十|二十[一二三四五六七八九]|二十|十[一二三四五六七八九]|十|[一二三四五六七八九])\s*日/g, function (_, d) {
+        var n = zhNumToInt(d); return isNaN(n) ? _ : n + '日';
+      });
+  }
 
   // 剥离「，是否准确 / ，不是吗 / ，请判断是否正确 / …？」等句尾求证后缀。
   function stripMetaQuery(text) {
@@ -48,7 +72,7 @@
     false: { label: '与史料不符', icon: '✕', className: 'v-false' },
     warn: { label: '表述需收紧', icon: '!', className: 'v-warn' },
     true: { label: '与馆藏记载一致', icon: '✓', className: 'v-true' },
-    unknown: { label: '馆藏未覆盖', icon: '?', className: 'v-unknown' }
+    unknown: { label: '证据不足 · 馆藏未覆盖', icon: '?', className: 'v-unknown' }
   };
 
   var PUNCT = /[。；！？!?;\n]+/;
@@ -58,7 +82,18 @@
   }
 
   function split(text) {
-    return clean(text).split(PUNCT).map(function (s) { return s.trim(); }).filter(Boolean);
+    var base = clean(text).split(PUNCT).map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    var CONN = /[，,、]?\s*(?:随后|接着|而后|此后|与此同时|并随后)/;
+    base.forEach(function (seg) {
+      var parts = seg.split(CONN).map(function (p) { return p.replace(/^[，,、\s]+|[，,、\s]+$/g, '').trim(); }).filter(Boolean);
+      if (parts.length > 1 && parts.every(function (p) { return mentionIds(p).length > 0 || /(\d{4}年|[一二三四五六七八九零〇]{4}年)/.test(p); })) {
+        parts.forEach(function (p) { out.push(p); });
+      } else {
+        out.push(seg);
+      }
+    });
+    return out;
   }
 
   function uniq(arr) {
@@ -78,9 +113,10 @@
   }
 
   function parseDates(text) {
+    var norm = normalizeZhDates(text);
     var out = [], m;
     DATE_RE.lastIndex = 0;
-    while ((m = DATE_RE.exec(text))) {
+    while ((m = DATE_RE.exec(norm))) {
       if (!m[0]) { DATE_RE.lastIndex += 1; continue; }
       var year, month, day;
       if (m[1]) {
@@ -172,7 +208,7 @@
     var meta = {
       false: { label: '与史料不符', className: 'v-false' },
       warn: { label: '表述需收紧', className: 'v-warn' },
-      unknown: { label: '馆藏未覆盖', className: 'v-unknown' },
+      unknown: { label: '证据不足 · 馆藏未覆盖', className: 'v-unknown' },
       partial: { label: '部分可核实', className: 'v-warn' },
       true: { label: '与馆藏记载一致', className: 'v-true' }
     }[key];
@@ -181,7 +217,7 @@
 
   function analyzeSentence(rawText, sentences, rows) {
     var displayText = rawText.trim();
-    var text = stripMetaQuery(displayText);
+    var text = normalizeZhDates(stripMetaQuery(displayText));
     var meta = META.test(displayText);
     var negation = NEGATION.test(text);
     var baseIds = mentionIds(text);
@@ -324,8 +360,9 @@
         }
       }
 
-      // 10. 吴起镇：到达的是中央红军，不是“所有红军”，也不宜只写“红军”
-      if (/吴起/.test(text) && /红军/.test(text)) {
+      // 10. 吴起镇：到达的是中央红军，不是“所有红军”，也不宜只写“红军”（排除馆外无关虚构表述）
+      var OOS_NOISE = /(航空学校|飞机|坦克|高铁|微信|火锅|晴朗|下雨|机场|潜艇|导弹|火箭|电影院|大学|演唱会|足球|篮球|股票|电脑|手机|显卡)/;
+      if (/吴起/.test(text) && /红军/.test(text) && !OOS_NOISE.test(text)) {
         var wuqiAll = /(所有|全体|全部|每位|每个)[^，。；]{0,8}红军/.test(text) && !/陕北红军/.test(text);
         if (wuqiAll) {
           add('范围', '1935年10月到达陕北吴起镇的是中央红军，不是所有红军。',
@@ -361,13 +398,104 @@
       }
     }
 
+    // 增强地点核验（高风险跨站错配）
+    if (!negation) {
+      if (/遵义会议/.test(text) && /(瑞金|吴起镇|吴起|会宁|将台堡|达维|两河口|沙窝|俄界)/.test(text)) {
+        add('地点', '遵义会议召开于贵州遵义，而非上述其他站点。', [pick(text, ['瑞金','吴起镇','吴起','会宁','将台堡','达维','两河口','沙窝','俄界'])], { add: [1] });
+      }
+      if (/两河口会议[^，。；]{0,6}(?:在|于|召开于)(遵义|沙窝|俄界|榜罗镇|瑞金|吴起)/.test(text)) {
+        add('地点', '两河口会议于1935年6月26日在四川懋功两河口召开。', [pick(text, ['遵义','沙窝','俄界','榜罗镇','瑞金','吴起'])], { add: [9] });
+      }
+      if (/腊子口/.test(text) && /(贵州|陕北|四川|江西)/.test(text)) {
+        add('地点', '腊子口位于甘肃南部，不是贵州、四川、江西或陕北。', [pick(text, ['贵州','陕北','四川','江西'])], { add: [12] });
+      }
+      if (/吴起/.test(text) && /(甘肃|四川|贵州|江西|宁夏)/.test(text) && !/会宁|将台堡/.test(text)) {
+        add('地点', '吴起镇位于陕北，不在甘肃、四川、贵州、江西或宁夏。', [pick(text, ['甘肃','四川','贵州','江西','宁夏'])], { add: [15] });
+      }
+      if (/泸定桥/.test(text) && /(赤水河|黄河|长江)/.test(text)) {
+        add('地点', '泸定桥横跨大渡河，不是赤水河、黄河或长江。', [pick(text, ['赤水河','黄河','长江'])], { add: [6] });
+      }
+    }
+
+    // 增强错误否定检测：如果句中明确否定了馆藏确认的核心真史实，必须报错而不是豁免放过
+    var falseNeg = false;
+    if (negation) {
+      if (/中央红军/.test(text) && /(吴起镇|吴起)/.test(text) && /(并未|没有|未曾|不是|未在)[^，。；]{0,6}(到达|抵达)/.test(text)) {
+        add('史实', '与馆藏相反：1935年10月19日，中央红军确已到达陕北吴起镇。', ['到达'], { add: [15] });
+        falseNeg = true;
+      } else if (/遵义会议/.test(text) && /(不是在|并非在|不在)[^，。；]{0,4}遵义/.test(text)) {
+        add('地点', '与馆藏相反：1935年1月15日至17日，中共中央政治局在遵义召开扩大会议。', ['遵义'], { add: [1] });
+        falseNeg = true;
+      } else if (/红军/.test(text) && /泸定桥/.test(text) && /(没有|并未|未曾)[^，。；]{0,6}飞夺/.test(text)) {
+        add('史实', '与馆藏相反：1935年5月下旬，红军渡过大渡河、飞夺泸定桥。', ['飞夺'], { add: [6] });
+        falseNeg = true;
+      } else if (/三大主力/.test(text) && /(会宁|将台堡)/.test(text) && /(并未|没有|并非在|不是在)/.test(text)) {
+        add('史实', '与馆藏相反：1936年10月，红军三大主力在甘肃会宁与将台堡会师。', ['会宁'], { add: [16] });
+        falseNeg = true;
+      }
+    }
+
     // 证据：提及的站 + 规则补入的关联档案 + 语义支撑；去重
     var evidence = uniq(baseIds.concat(extra).concat(directSupport)).sort(function (a, b) { return a - b; });
+
+    // 严格 Fail-Closed 证据蕴含门禁（v5.1）：
+    // 宁可提示“证据不足”，也绝不把任何未经馆藏完全证明的事实判为 true。
+    function hasSubstantiveSupport() {
+      if (!evidence.length) return false;
+      // 1) 正确否定错误说法（非错误否定真史实），直接支持
+      if (negation && !falseNeg) return true;
+
+      // 2) 聚合命中站点的全部权威记载（正文 + 推荐严谨表述 + 标题）
+      var combined = evidence.map(function (id) {
+        var r = rows[id];
+        return r ? [r[0], r[1], r[2], r[3], r[5] || ''].join(' ') : '';
+      }).join(' ');
+      var normCombined = normalizeZhDates(combined);
+
+      // 3) 若句子包含任何“新增数量词/数字”且未在馆藏原文出现 -> 证据不足
+      var qtyRe = /([一二三四五六七八九十百千万两\d]+(?:架|门|辆|艘|挺|支|发|枚|人|名|位|万|千|百|天|夜|次|倍|公里|里))/g;
+      var qm;
+      while ((qm = qtyRe.exec(text))) {
+        var q = qm[1];
+        // 允许已知日期相关量词和原文出现过的数量词
+        if (normCombined.indexOf(q) < 0 && !/^(?:一次|首次|三次|二次|四次|两次|第一)/.test(q)) {
+          return false;
+        }
+      }
+
+      // 4) 严格 CJK 2-gram 蕴含覆盖率校验：去掉日期、标点与常见虚词后，
+      //    句中核心内容 2-gram 必须高比例被馆藏原文逐字覆盖（馆藏侧同样去虚词，避免原句自身被切碎失配）
+      var stripForBg = function (s) {
+        return String(s || '')
+          .replace(/\d{4}年|\d{1,2}月|\d{1,2}日|上旬|中旬|下旬/g, '')
+          .replace(/[，。；、：？！“”‘’（）()《》\s]+/g, '')
+          .replace(/(?:的|了|着|过|在|于|从|到|向|往|与|和|及|并|是|为|有|被|把|将|也|又|仍|再|正|已|曾|就|都|而|之|其|此|后|前|时|处|等|中|上|下|里|外|所|个|座|条|支|段|次|这|那|这里|那里|至)/g, '');
+      };
+      var stripped = stripForBg(text);
+      var normCombinedBg = stripForBg(normCombined);
+
+      // 如果去掉虚词和日期后内容过短，要求至少有站名+真实事件词
+      if (stripped.length < 4) return false;
+
+      var total = 0, hit = 0;
+      for (var k = 0; k < stripped.length - 1; k++) {
+        var bg = stripped.slice(k, k + 2);
+        total++;
+        if (normCombined.indexOf(bg) >= 0 || normCombinedBg.indexOf(bg) >= 0) hit++;
+      }
+      var coverage = total ? (hit / total) : 0;
+
+      // 核心阈值：必须同时命中至少一个实质性动词且 2-gram 覆盖率 >= 0.72
+      var anchors = ['离开','出发','会议','开会','召开','扩大会议','抢渡','渡过','再渡','重入','重返','金沙江','大渡河','飞夺','翻越','雪山','会师','会合','北上','突破','到达','抵达','占领','方针','重申','落脚','胜利结束','长征'];
+      var hasAnchor = anchors.some(function (a) { return text.indexOf(a) >= 0 && normCombined.indexOf(a) >= 0; });
+
+      return hasAnchor && coverage >= 0.72;
+    }
 
     var verdict;
     if (flags.some(function (f) { return !f.soft; })) verdict = 'false';
     else if (flags.length) verdict = 'warn';
-    else if (evidence.length) verdict = 'true';
+    else if (evidence.length && hasSubstantiveSupport()) verdict = 'true';
     else verdict = 'unknown';
 
     var corrected = '';
@@ -384,7 +512,7 @@
     if (verdict === 'false') note = '以上问题均对照馆藏档案逐条标注；证据只来自本馆 17 站公开来源。';
     else if (verdict === 'warn') note = '事实骨架有据，但限定语或范围需要收紧，不宜当作完全准确的原话转发。';
     else if (verdict === 'true') note = '与馆藏记载一致（仅就本馆 17 站史料与所附公开来源而言）。';
-    else note = '馆藏史料未覆盖这一说法，无法据此判断对错；建议补充来源，或向历史老师求证。';
+    else note = '现有 17 站馆藏证据不足，无法证明这一说法中的全部细节。宁可提示证据不足，也不把未经证明的事实判为正确；请查阅权威党史原著或补充可靠来源。';
 
     // 去重问题：同一类型、同一说明只留一次
     var seenFlags = {};
@@ -473,7 +601,7 @@
     overall: overall,
     labels: LABELS,
     decks: DECKS,
-    version: '4.0'
+    version: '5.2'
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = FC;

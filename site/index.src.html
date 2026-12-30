@@ -133,6 +133,25 @@
                 <span class="ps-time" id="pipelineTime">本地即时响应</span>
               </div>
 
+              <div class="agent-trace-panel" id="agentTracePanel" aria-label="自主规划与多来源交叉核验">
+                <div class="at-head">
+                  <div>
+                    <strong>自主规划轨迹与多来源交叉对读</strong>
+                    <span class="at-badge" id="atBadge">已接入 planner + evidence 双源索引</span>
+                  </div>
+                  <div class="at-controls">
+                    <label class="at-chk" title="在线服务配置 DEEPSEEK_API_KEY 后可启用大模型调度">
+                      <input type="checkbox" id="planModelChk">
+                      <span>模型调度</span>
+                    </label>
+                    <button class="btn btn-ghost btn-sm" id="callApiPlanBtn" type="button">调用 /api/plan</button>
+                  </div>
+                </div>
+                <div class="at-notes" id="atNotes" role="status" aria-live="polite"></div>
+                <div class="at-steps" id="atSteps"></div>
+                <div class="at-sources" id="atSources"></div>
+              </div>
+
               <div class="ai-review">
                 <div class="ai-review-head">
                   <p><b>AI 审稿意见</b>（可选）· 再挑一轮逻辑与表述的刺，不改史实判断</p>

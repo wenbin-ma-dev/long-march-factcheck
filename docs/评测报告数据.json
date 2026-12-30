@@ -1,5 +1,6 @@
 {
-  "timestamp": "2026-12-30T07:08:58.452Z",
+  "timestamp": "2026-12-30T14:10:44.658Z",
+  "runtime": "Chromium V8 (Playwright)",
   "station_count": 17,
   "flawed_cases": 136,
   "clean_cases": 8,
@@ -15,8 +16,8 @@
   "archive_canonical_total": 17,
   "oos_abstained": 4,
   "oos_total": 4,
-  "latency_mean_ms": 0.037,
-  "latency_p95_ms": 0.118,
+  "latency_mean_ms": 0.03,
+  "latency_p95_ms": 0.1,
   "redteam_problem_types": {
     "时间": 5,
     "主体": 3,

@@ -791,3 +791,91 @@ button { cursor: pointer; }
 @media print {
   .pipeline-strip, .dialectic-strip { display: none !important; }
 }
+
+
+/* ========== v5.0 升级：自主规划轨迹 & 多来源交叉对读面板 ========== */
+.agent-trace-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--paper-hi);
+  border: 1px solid var(--line-strong);
+}
+.at-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.at-head strong { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+.at-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-wash);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.at-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.at-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.at-tool {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red-deep);
+  background: var(--red-wash);
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.at-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.at-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+.at-card-title { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.at-card p { margin: 3px 0; line-height: 1.5; color: var(--ink-2); }
+.at-card a { font-size: 11.5px; }
+.at-limit { color: var(--amber); font-size: 11.5px; margin-top: 4px; }
+
+
+/* ========== v5.2 升级：前端直连 /api/plan 控件 ========== */
+.at-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.at-chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.at-chk input { accent-color: var(--red); }
+.at-badge.is-live { color: #fff; background: var(--green); }
+.at-badge.is-fallback { color: var(--amber); background: var(--amber-wash); }
+.at-notes { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; line-height: 1.5; }
+.at-notes:empty { display: none; }
+.at-by {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-wash);
+  padding: 0 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+}

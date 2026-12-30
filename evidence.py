@@ -1,6 +1,6 @@
 """Editorial comparison cards, indexed by event name. All notes are paraphrases."""
 import re
-from research import names, rows, pair, audit, strip_meta_query, is_negation
+from research import names, rows, pair, audit, strip_meta_query, is_negation, normalize_zh_dates, false_negation_flags
 
 sources = {
  '史':('工信部网站 · 遵义会议和红军长征的胜利','https://www.miit.gov.cn/ztzl/rdzt/dsxxjyzl/xxzl/art/2021/art_a43d76bc5e694806889c07fc36ec6adc.html'),
@@ -47,8 +47,51 @@ def target_ids(text):
         matches=[m for m in matches if m[1]!=5]
     return [i for _,i in sorted(matches)]
 
+def split_claims(text):
+    """与前端 core.js v5.2 对齐：拆句并拆分连接词引导的复合多事件句。"""
+    base = [s.strip() for s in re.split(r'[。；！？!?;\n]+', str(text or '')) if s.strip()]
+    out = []
+    conn = re.compile(r'[，,、]?\s*(?:随后|接着|而后|此后|与此同时|并随后)')
+    for seg in base:
+        parts = [re.sub(r'^[，,、\s]+|[，,、\s]+$', '', p).strip() for p in conn.split(seg)]
+        parts = [p for p in parts if p]
+        if len(parts) > 1 and all(target_ids(p) or re.search(r'(?:\d{4}年|[一二三四五六七八九零〇]{4}年)', p) for p in parts):
+            out.extend(parts)
+        else:
+            out.append(seg)
+    return out
+
+def _has_substantive_support(claim, ids, neg, false_neg):
+    """与前端 core.js v5.2 一致的 Fail-Closed 严格证据蕴含门禁。"""
+    if not ids:
+        return False
+    if neg and not false_neg:
+        return True
+    combined = normalize_zh_dates(' '.join(
+        ' '.join(str(x) for x in (rows[i][0], rows[i][1], rows[i][2], rows[i][3], rows[i][5] if len(rows[i]) > 5 else ''))
+        for i in ids
+    ))
+    qty_re = re.compile(r'([一二三四五六七八九十百千万两\d]+(?:架|门|辆|艘|挺|支|发|枚|人|名|位|万|千|百|天|夜|次|倍|公里|里))')
+    for q in qty_re.findall(claim):
+        if q not in combined and not re.match(r'^(?:一次|首次|三次|二次|四次|两次|第一)', q):
+            return False
+    def _strip_bg(s):
+        s = re.sub(r'\d{4}年|\d{1,2}月|\d{1,2}日|上旬|中旬|下旬', '', s)
+        s = re.sub(r'[，。；、：？！“”‘’（）()《》\s]+', '', s)
+        return re.sub(r'(?:的|了|着|过|在|于|从|到|向|往|与|和|及|并|是|为|有|被|把|将|也|又|仍|再|正|已|曾|就|都|而|之|其|此|后|前|时|处|等|中|上|下|里|外|所|个|座|条|支|段|次|这|那|这里|那里|至)', '', s)
+    stripped = _strip_bg(claim)
+    combined_bg = _strip_bg(combined)
+    if len(stripped) < 4:
+        return False
+    bigrams = [stripped[k:k+2] for k in range(len(stripped) - 1)]
+    hit = sum(1 for bg in bigrams if bg in combined or bg in combined_bg)
+    coverage = (hit / len(bigrams)) if bigrams else 0.0
+    anchors = ('离开','出发','会议','开会','召开','扩大会议','抢渡','渡过','再渡','重入','重返','金沙江','大渡河','飞夺','翻越','雪山','会师','会合','北上','突破','到达','抵达','占领','方针','重申','落脚','胜利结束','长征')
+    has_anchor = any(a in claim and a in combined for a in anchors)
+    return has_anchor and coverage >= 0.72
+
 def compare_fields(sentence,ids):
-    claim=strip_meta_query(sentence)
+    claim=normalize_zh_dates(strip_meta_query(sentence))
     if len(ids)!=1 or is_negation(claim):
         return []
     i=ids[0]
@@ -67,19 +110,29 @@ def compare_fields(sentence,ids):
     return list(dict.fromkeys(values))
 
 def crosscheck(text):
-    parts=[s.strip() for s in re.split(r'[。；！？\n]+',text) if s.strip()]
+    parts=split_claims(text)
     if len(parts)>12: raise ValueError('请将材料分为每次不超过12句。')
     results=[]
     for sentence in parts:
-        claim=strip_meta_query(sentence)
+        claim=normalize_zh_dates(strip_meta_query(sentence))
         ids=target_ids(claim)
         flags=[]
+        neg=is_negation(claim)
+        false_neg=False
         if re.search('1935.*1936|1936.*1935',claim) and not ids and '长征' in claim:
             ids=pair.copy()
         if '三大主力' in claim and '会师' in claim and ('1935' in claim or '吴起' in claim) and '达维' not in claim:
             ids=sorted(set(ids+pair))
-        if ids and not is_negation(claim):
-            flags=[f for f in audit(claim)[1] if '展陈节点' not in f]
+        if ids and neg:
+            fn_flags, fn_ids = false_negation_flags(claim)
+            if fn_flags:
+                flags.extend(fn_flags)
+                ids=sorted(set(ids+fn_ids))
+                false_neg=True
+        if ids and not neg:
+            au_ids, au_flags = audit(claim)
+            flags=[f for f in au_flags if '展陈节点' not in f]
+            ids=sorted(set(ids+au_ids))
             dates=re.findall(r'(19\d\d)\s*年(?:\s*(\d{1,2})\s*月(?:\s*(\d{1,2})\s*日)?)?',claim)
             if len(ids)==1:
                 i=ids[0];year,month=map(int,rows[i][1].split('.'))
@@ -102,8 +155,15 @@ def crosscheck(text):
             if re.search('先.*(再|后|然后)|→',claim):
                 if any(rows[x][1]>rows[y][1] for x,y in zip(ids,ids[1:])):
                     flags.append('所述先后关系与展厅记载的月份不符。')
-        results.append(dict(text=sentence,ids=ids,fields=compare_fields(sentence,ids),flags=list(dict.fromkeys(flags)),
-            status='待纠正或复核' if flags else '找到相关记载，需逐项核对' if ids else '资料不足'))
+        flags=list(dict.fromkeys(flags))
+        if flags:
+            soft_only = all(('不应省略' in f or '应保留前锋限定' in f or '只写“红军”' in f or '序幕' in f) for f in flags)
+            status='表述需收紧' if soft_only else '待纠正或复核'
+        elif ids and _has_substantive_support(claim, ids, neg, false_neg):
+            status='与馆藏记载一致'
+        else:
+            status='证据不足 · 馆藏未覆盖'
+        results.append(dict(text=sentence,ids=ids,fields=compare_fields(sentence,ids),flags=flags,status=status))
     ids=sorted({i for c in results for i in c['ids']})
     return dict(ids=ids,claims=results,evidence=[card(i) for i in ids])
 

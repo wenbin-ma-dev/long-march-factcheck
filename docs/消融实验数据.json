@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T07:08:58.535Z",
+  "timestamp": "2026-12-30T14:10:44.658Z",
   "station_count": 17,
   "full_with_stripMetaQuery": {
     "caught": 135,
@@ -108,8 +108,9 @@
   "recall_gain_pp": 0,
   "batch_100_sentences": {
     "sentence_count": 100,
-    "total_ms": 1.13,
-    "per_sentence_ms": 0.0113,
-    "throughput_per_sec": 88456
-  }
+    "total_ms": 1.1,
+    "per_sentence_ms": 0.011,
+    "throughput_per_sec": 90909
+  },
+  "runtime": "Chromium V8 (Playwright)"
 }

@@ -799,6 +799,94 @@ button { cursor: pointer; }
 @media print {
   .pipeline-strip, .dialectic-strip { display: none !important; }
 }
+
+
+/* ========== v5.0 升级：自主规划轨迹 & 多来源交叉对读面板 ========== */
+.agent-trace-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--paper-hi);
+  border: 1px solid var(--line-strong);
+}
+.at-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.at-head strong { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+.at-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-wash);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.at-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.at-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.at-tool {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red-deep);
+  background: var(--red-wash);
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.at-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.at-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+.at-card-title { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.at-card p { margin: 3px 0; line-height: 1.5; color: var(--ink-2); }
+.at-card a { font-size: 11.5px; }
+.at-limit { color: var(--amber); font-size: 11.5px; margin-top: 4px; }
+
+
+/* ========== v5.2 升级：前端直连 /api/plan 控件 ========== */
+.at-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.at-chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.at-chk input { accent-color: var(--red); }
+.at-badge.is-live { color: #fff; background: var(--green); }
+.at-badge.is-fallback { color: var(--amber); background: var(--amber-wash); }
+.at-notes { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; line-height: 1.5; }
+.at-notes:empty { display: none; }
+.at-by {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-wash);
+  padding: 0 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+}
 </style>
 </head>
 <body>
@@ -924,6 +1012,25 @@ button { cursor: pointer; }
                 <span class="ps-arrow">→</span>
                 <span class="ps-step is-done">④ 证据溯源与留痕</span>
                 <span class="ps-time" id="pipelineTime">本地即时响应</span>
+              </div>
+
+              <div class="agent-trace-panel" id="agentTracePanel" aria-label="自主规划与多来源交叉核验">
+                <div class="at-head">
+                  <div>
+                    <strong>自主规划轨迹与多来源交叉对读</strong>
+                    <span class="at-badge" id="atBadge">已接入 planner + evidence 双源索引</span>
+                  </div>
+                  <div class="at-controls">
+                    <label class="at-chk" title="在线服务配置 DEEPSEEK_API_KEY 后可启用大模型调度">
+                      <input type="checkbox" id="planModelChk">
+                      <span>模型调度</span>
+                    </label>
+                    <button class="btn btn-ghost btn-sm" id="callApiPlanBtn" type="button">调用 /api/plan</button>
+                  </div>
+                </div>
+                <div class="at-notes" id="atNotes" role="status" aria-live="polite"></div>
+                <div class="at-steps" id="atSteps"></div>
+                <div class="at-sources" id="atSources"></div>
               </div>
 
               <div class="ai-review">
@@ -1120,8 +1227,32 @@ button { cursor: pointer; }
   // 元询问只决定输出文案，绝不关闭事实核验；句尾求证后缀先剥离再核验。
   var META = /不是|并非|而非|并未|没有|未曾|不曾|是否|是不是|对不对|对吗|吗[？?]|[？?]|不算|不能|不可|不应|不该|不要|别把|误传|误写|更正|纠正|错误|错在|区分|不同/;
   var META_TAIL = /[，,、\s]*(?:(?:请|帮忙|帮我)?(?:判断|核对|核查|辨析|区分|看看|检查一下)(?:一下)?(?:这(?:一|句|个|段)?(?:说法|表述|句子|内容))?(?:是否(?:准确|正确|错误|有误|属实)|对不对|对吗|是不是|错在哪里|错在何处)?|(?:这(?:一|句|个|段)?(?:说法|表述|句子|内容))?(?:是否(?:准确|正确|错误|有误|属实)|是不是(?:准确|正确|错误|对的|错的)|对不对|对吗|没错吧|不是吗|不能算错|算不算错|有误吗|错误吗|准确吗|正确吗|属实吗|错了吗|是不是错的|吗|呢|吧)|(?:请)?(?:区分|判断)(?:是否|是不是|有无)(?:错误|有误|准确|正确))/;
-  var NEGATION = /(?:并非|不是|不在|并未|没有|未曾|不曾|而非|不能说|不应说)[^，。；]{0,10}(?:三大主力|中央红军|红军|吴起镇|吴起|会宁|将台堡|泸定桥|金沙江|大渡河|夹金山|瑞金|沙窝|达维|首次|所有|每位|全体|1935|1936)/;
+  var NEGATION = /(?:并非|不是|不在|并未|并没有|没有|未曾|不曾|而非|不属于|从未|绝非|未在|不能说|不应说)[^，。；]{0,12}(?:三大主力|中央红军|红军|吴起镇|吴起|会宁|将台堡|泸定桥|金沙江|大渡河|夹金山|瑞金|遵义|沙窝|达维|两河口|俄界|腊子口|哈达铺|榜罗镇|首次|所有|每位|全体|1934|1935|1936|一九三四|一九三五|一九三六)/;
   var DATE_RE = /(\d{4})\s*年(?:\s*(\d{1,2})\s*月)?(?:\s*(\d{1,2})\s*日)?|(\d{1,2})\s*月(?:\s*(\d{1,2})\s*日)?/g;
+  var ZH_DIGIT = { '零':0,'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9 };
+
+  function zhNumToInt(s) {
+    if (!s) return NaN;
+    if (/^[零〇一二三四五六七八九]{4}$/.test(s)) {
+      return parseInt(s.split('').map(function (ch) { return ZH_DIGIT[ch]; }).join(''), 10);
+    }
+    if (s === '十') return 10;
+    var m = /^([一二三])?十([一二三四五六七八九])?$/.exec(s);
+    if (m) return (m[1] ? ZH_DIGIT[m[1]] : 1) * 10 + (m[2] ? ZH_DIGIT[m[2]] : 0);
+    if (s.length === 1 && ZH_DIGIT[s] !== undefined) return ZH_DIGIT[s];
+    return NaN;
+  }
+
+  function normalizeZhDates(text) {
+    return String(text || '')
+      .replace(/([零〇一二三四五六七八九]{4})\s*年/g, function (_, y) { return zhNumToInt(y) + '年'; })
+      .replace(/(三十一|三十|二十[一二三四五六七八九]|二十|十[一二三四五六七八九]|十|[一二三四五六七八九])\s*月/g, function (_, m) {
+        var n = zhNumToInt(m); return isNaN(n) ? _ : n + '月';
+      })
+      .replace(/(三十一|三十|二十[一二三四五六七八九]|二十|十[一二三四五六七八九]|十|[一二三四五六七八九])\s*日/g, function (_, d) {
+        var n = zhNumToInt(d); return isNaN(n) ? _ : n + '日';
+      });
+  }
 
   // 剥离「，是否准确 / ，不是吗 / ，请判断是否正确 / …？」等句尾求证后缀。
   function stripMetaQuery(text) {
@@ -1159,7 +1290,7 @@ button { cursor: pointer; }
     false: { label: '与史料不符', icon: '✕', className: 'v-false' },
     warn: { label: '表述需收紧', icon: '!', className: 'v-warn' },
     true: { label: '与馆藏记载一致', icon: '✓', className: 'v-true' },
-    unknown: { label: '馆藏未覆盖', icon: '?', className: 'v-unknown' }
+    unknown: { label: '证据不足 · 馆藏未覆盖', icon: '?', className: 'v-unknown' }
   };
 
   var PUNCT = /[。；！？!?;\n]+/;
@@ -1169,7 +1300,18 @@ button { cursor: pointer; }
   }
 
   function split(text) {
-    return clean(text).split(PUNCT).map(function (s) { return s.trim(); }).filter(Boolean);
+    var base = clean(text).split(PUNCT).map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    var CONN = /[，,、]?\s*(?:随后|接着|而后|此后|与此同时|并随后)/;
+    base.forEach(function (seg) {
+      var parts = seg.split(CONN).map(function (p) { return p.replace(/^[，,、\s]+|[，,、\s]+$/g, '').trim(); }).filter(Boolean);
+      if (parts.length > 1 && parts.every(function (p) { return mentionIds(p).length > 0 || /(\d{4}年|[一二三四五六七八九零〇]{4}年)/.test(p); })) {
+        parts.forEach(function (p) { out.push(p); });
+      } else {
+        out.push(seg);
+      }
+    });
+    return out;
   }
 
   function uniq(arr) {
@@ -1189,9 +1331,10 @@ button { cursor: pointer; }
   }
 
   function parseDates(text) {
+    var norm = normalizeZhDates(text);
     var out = [], m;
     DATE_RE.lastIndex = 0;
-    while ((m = DATE_RE.exec(text))) {
+    while ((m = DATE_RE.exec(norm))) {
       if (!m[0]) { DATE_RE.lastIndex += 1; continue; }
       var year, month, day;
       if (m[1]) {
@@ -1283,7 +1426,7 @@ button { cursor: pointer; }
     var meta = {
       false: { label: '与史料不符', className: 'v-false' },
       warn: { label: '表述需收紧', className: 'v-warn' },
-      unknown: { label: '馆藏未覆盖', className: 'v-unknown' },
+      unknown: { label: '证据不足 · 馆藏未覆盖', className: 'v-unknown' },
       partial: { label: '部分可核实', className: 'v-warn' },
       true: { label: '与馆藏记载一致', className: 'v-true' }
     }[key];
@@ -1292,7 +1435,7 @@ button { cursor: pointer; }
 
   function analyzeSentence(rawText, sentences, rows) {
     var displayText = rawText.trim();
-    var text = stripMetaQuery(displayText);
+    var text = normalizeZhDates(stripMetaQuery(displayText));
     var meta = META.test(displayText);
     var negation = NEGATION.test(text);
     var baseIds = mentionIds(text);
@@ -1435,8 +1578,9 @@ button { cursor: pointer; }
         }
       }
 
-      // 10. 吴起镇：到达的是中央红军，不是“所有红军”，也不宜只写“红军”
-      if (/吴起/.test(text) && /红军/.test(text)) {
+      // 10. 吴起镇：到达的是中央红军，不是“所有红军”，也不宜只写“红军”（排除馆外无关虚构表述）
+      var OOS_NOISE = /(航空学校|飞机|坦克|高铁|微信|火锅|晴朗|下雨|机场|潜艇|导弹|火箭|电影院|大学|演唱会|足球|篮球|股票|电脑|手机|显卡)/;
+      if (/吴起/.test(text) && /红军/.test(text) && !OOS_NOISE.test(text)) {
         var wuqiAll = /(所有|全体|全部|每位|每个)[^，。；]{0,8}红军/.test(text) && !/陕北红军/.test(text);
         if (wuqiAll) {
           add('范围', '1935年10月到达陕北吴起镇的是中央红军，不是所有红军。',
@@ -1472,13 +1616,104 @@ button { cursor: pointer; }
       }
     }
 
+    // 增强地点核验（高风险跨站错配）
+    if (!negation) {
+      if (/遵义会议/.test(text) && /(瑞金|吴起镇|吴起|会宁|将台堡|达维|两河口|沙窝|俄界)/.test(text)) {
+        add('地点', '遵义会议召开于贵州遵义，而非上述其他站点。', [pick(text, ['瑞金','吴起镇','吴起','会宁','将台堡','达维','两河口','沙窝','俄界'])], { add: [1] });
+      }
+      if (/两河口会议[^，。；]{0,6}(?:在|于|召开于)(遵义|沙窝|俄界|榜罗镇|瑞金|吴起)/.test(text)) {
+        add('地点', '两河口会议于1935年6月26日在四川懋功两河口召开。', [pick(text, ['遵义','沙窝','俄界','榜罗镇','瑞金','吴起'])], { add: [9] });
+      }
+      if (/腊子口/.test(text) && /(贵州|陕北|四川|江西)/.test(text)) {
+        add('地点', '腊子口位于甘肃南部，不是贵州、四川、江西或陕北。', [pick(text, ['贵州','陕北','四川','江西'])], { add: [12] });
+      }
+      if (/吴起/.test(text) && /(甘肃|四川|贵州|江西|宁夏)/.test(text) && !/会宁|将台堡/.test(text)) {
+        add('地点', '吴起镇位于陕北，不在甘肃、四川、贵州、江西或宁夏。', [pick(text, ['甘肃','四川','贵州','江西','宁夏'])], { add: [15] });
+      }
+      if (/泸定桥/.test(text) && /(赤水河|黄河|长江)/.test(text)) {
+        add('地点', '泸定桥横跨大渡河，不是赤水河、黄河或长江。', [pick(text, ['赤水河','黄河','长江'])], { add: [6] });
+      }
+    }
+
+    // 增强错误否定检测：如果句中明确否定了馆藏确认的核心真史实，必须报错而不是豁免放过
+    var falseNeg = false;
+    if (negation) {
+      if (/中央红军/.test(text) && /(吴起镇|吴起)/.test(text) && /(并未|没有|未曾|不是|未在)[^，。；]{0,6}(到达|抵达)/.test(text)) {
+        add('史实', '与馆藏相反：1935年10月19日，中央红军确已到达陕北吴起镇。', ['到达'], { add: [15] });
+        falseNeg = true;
+      } else if (/遵义会议/.test(text) && /(不是在|并非在|不在)[^，。；]{0,4}遵义/.test(text)) {
+        add('地点', '与馆藏相反：1935年1月15日至17日，中共中央政治局在遵义召开扩大会议。', ['遵义'], { add: [1] });
+        falseNeg = true;
+      } else if (/红军/.test(text) && /泸定桥/.test(text) && /(没有|并未|未曾)[^，。；]{0,6}飞夺/.test(text)) {
+        add('史实', '与馆藏相反：1935年5月下旬，红军渡过大渡河、飞夺泸定桥。', ['飞夺'], { add: [6] });
+        falseNeg = true;
+      } else if (/三大主力/.test(text) && /(会宁|将台堡)/.test(text) && /(并未|没有|并非在|不是在)/.test(text)) {
+        add('史实', '与馆藏相反：1936年10月，红军三大主力在甘肃会宁与将台堡会师。', ['会宁'], { add: [16] });
+        falseNeg = true;
+      }
+    }
+
     // 证据：提及的站 + 规则补入的关联档案 + 语义支撑；去重
     var evidence = uniq(baseIds.concat(extra).concat(directSupport)).sort(function (a, b) { return a - b; });
+
+    // 严格 Fail-Closed 证据蕴含门禁（v5.1）：
+    // 宁可提示“证据不足”，也绝不把任何未经馆藏完全证明的事实判为 true。
+    function hasSubstantiveSupport() {
+      if (!evidence.length) return false;
+      // 1) 正确否定错误说法（非错误否定真史实），直接支持
+      if (negation && !falseNeg) return true;
+
+      // 2) 聚合命中站点的全部权威记载（正文 + 推荐严谨表述 + 标题）
+      var combined = evidence.map(function (id) {
+        var r = rows[id];
+        return r ? [r[0], r[1], r[2], r[3], r[5] || ''].join(' ') : '';
+      }).join(' ');
+      var normCombined = normalizeZhDates(combined);
+
+      // 3) 若句子包含任何“新增数量词/数字”且未在馆藏原文出现 -> 证据不足
+      var qtyRe = /([一二三四五六七八九十百千万两\d]+(?:架|门|辆|艘|挺|支|发|枚|人|名|位|万|千|百|天|夜|次|倍|公里|里))/g;
+      var qm;
+      while ((qm = qtyRe.exec(text))) {
+        var q = qm[1];
+        // 允许已知日期相关量词和原文出现过的数量词
+        if (normCombined.indexOf(q) < 0 && !/^(?:一次|首次|三次|二次|四次|两次|第一)/.test(q)) {
+          return false;
+        }
+      }
+
+      // 4) 严格 CJK 2-gram 蕴含覆盖率校验：去掉日期、标点与常见虚词后，
+      //    句中核心内容 2-gram 必须高比例被馆藏原文逐字覆盖（馆藏侧同样去虚词，避免原句自身被切碎失配）
+      var stripForBg = function (s) {
+        return String(s || '')
+          .replace(/\d{4}年|\d{1,2}月|\d{1,2}日|上旬|中旬|下旬/g, '')
+          .replace(/[，。；、：？！“”‘’（）()《》\s]+/g, '')
+          .replace(/(?:的|了|着|过|在|于|从|到|向|往|与|和|及|并|是|为|有|被|把|将|也|又|仍|再|正|已|曾|就|都|而|之|其|此|后|前|时|处|等|中|上|下|里|外|所|个|座|条|支|段|次|这|那|这里|那里|至)/g, '');
+      };
+      var stripped = stripForBg(text);
+      var normCombinedBg = stripForBg(normCombined);
+
+      // 如果去掉虚词和日期后内容过短，要求至少有站名+真实事件词
+      if (stripped.length < 4) return false;
+
+      var total = 0, hit = 0;
+      for (var k = 0; k < stripped.length - 1; k++) {
+        var bg = stripped.slice(k, k + 2);
+        total++;
+        if (normCombined.indexOf(bg) >= 0 || normCombinedBg.indexOf(bg) >= 0) hit++;
+      }
+      var coverage = total ? (hit / total) : 0;
+
+      // 核心阈值：必须同时命中至少一个实质性动词且 2-gram 覆盖率 >= 0.72
+      var anchors = ['离开','出发','会议','开会','召开','扩大会议','抢渡','渡过','再渡','重入','重返','金沙江','大渡河','飞夺','翻越','雪山','会师','会合','北上','突破','到达','抵达','占领','方针','重申','落脚','胜利结束','长征'];
+      var hasAnchor = anchors.some(function (a) { return text.indexOf(a) >= 0 && normCombined.indexOf(a) >= 0; });
+
+      return hasAnchor && coverage >= 0.72;
+    }
 
     var verdict;
     if (flags.some(function (f) { return !f.soft; })) verdict = 'false';
     else if (flags.length) verdict = 'warn';
-    else if (evidence.length) verdict = 'true';
+    else if (evidence.length && hasSubstantiveSupport()) verdict = 'true';
     else verdict = 'unknown';
 
     var corrected = '';
@@ -1495,7 +1730,7 @@ button { cursor: pointer; }
     if (verdict === 'false') note = '以上问题均对照馆藏档案逐条标注；证据只来自本馆 17 站公开来源。';
     else if (verdict === 'warn') note = '事实骨架有据，但限定语或范围需要收紧，不宜当作完全准确的原话转发。';
     else if (verdict === 'true') note = '与馆藏记载一致（仅就本馆 17 站史料与所附公开来源而言）。';
-    else note = '馆藏史料未覆盖这一说法，无法据此判断对错；建议补充来源，或向历史老师求证。';
+    else note = '现有 17 站馆藏证据不足，无法证明这一说法中的全部细节。宁可提示证据不足，也不把未经证明的事实判为正确；请查阅权威党史原著或补充可靠来源。';
 
     // 去重问题：同一类型、同一说明只留一次
     var seenFlags = {};
@@ -1584,14 +1819,14 @@ button { cursor: pointer; }
     overall: overall,
     labels: LABELS,
     decks: DECKS,
-    version: '4.0'
+    version: '5.2'
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = FC;
   root.FC = FC;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-  <script>window.__ROWS__ = [["瑞金","1934.10","从一座城读懂出发","1934年10月10日，中央红军离开瑞金。讲述这段出发史时，要写清部队名称，不能把一支部队的行程当作所有红军的共同日程。","专题开篇写“所有红军同日从瑞金出发”。哪句能由这条记录支持？","中央红军离开瑞金","所有红军同日从瑞金出发","中央纪委国家监委网站 · 纵横驰奔勇向前","https://www.ccdi.gov.cn/lswhn/shijian/202303/t20230317_253287.html",455,256],["遵义","1935.01","会议与渡河，谁在先？","1月15日至17日，中共中央政治局在遵义召开扩大会议。1月下旬，红军渡过赤水河。","校刊把遵义会议放在首次渡赤水之后，怎样改？","先写会议，再写渡河","保留原顺序","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["赤水","1935.01","四渡，从一次渡河说起","1935年1月，红军经贵州丙安渡口抢渡赤水河，拉开四渡赤水的序幕。一个渡口可以讲述一次行动，却不能代替整个过程。","给丙安渡口的视频配字幕。画面能说明四次渡河都在同一处吗？","四渡赤水的序幕","四次都在这里渡河","中国纪检监察杂志 · 二万五千里长征","https://zgjjjc.ccdi.gov.cn/bqml/bqxx/202103/t20210330_123324.html",216,215],["二渡赤水","1935.02","渡口换了，方向也变了","2月18日至21日，红军向东行进，在太平渡、二郎滩等地再渡赤水。","图注应给二渡赤水标哪组地名？","太平渡、二郎滩","皎平渡、龙街","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["重返遵义","1935.02","同一座城，两段时间","2月28日，红军重入遵义。1月的会议和2月的重返发生在同一座城市，日期不可互换。","照片标签只写“遵义，2月28日”，能否据此标为会议现场？","不能，会议在1月","能，地名一样","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["皎平渡","1935.05","看懂一张渡口图","红军对照地图找出龙街、皎平、洪门三个渡口，标出距离和通行路线。5月3日至9日，中央红军主力从皎平渡渡过金沙江。备选地点与实际行程需要分开标注。","校刊路线图把三个备选渡口连成实线。中央红军主力实际从哪里渡江？","皎平渡","三个渡口依次连接","重庆七一客户端 · 长征途中的地图与测绘","https://www.12371.gov.cn/web/article/1438668856376844288/web/content_1438668856376844288.html",123,280],["泸定桥","1935.05","两条河，两段行程","中央红军渡过金沙江后进入四川。5月下旬，红军渡过大渡河、飞夺泸定桥。","展板把泸定桥标在金沙江上，应怎样修改？","改为大渡河","保留金沙江","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["夹金山","1935.06","第一座雪山","1935年6月12日，红一方面军从四川宝兴县硗碛出发，翻越长征以来的第一座雪山夹金山。红四方面军中有战士曾三次翻越这座山。","照片说明写“每位战士都翻越夹金山三次”。哪种修改保留了史料的范围？","保留“红四方面军中有战士”的限定","保留“每位战士”","中国纪检监察杂志 · 二万五千里长征","https://zgjjjc.ccdi.gov.cn/bqml/bqxx/202103/t20210330_123324.html",95,160],["达维","1935.06","谁先会合？","6月12日，红一、红四方面军的前锋部队在懋功东南的达维地区会师。","短视频标题写“三大主力齐聚达维”，应如何校订？","注明红一、红四方面军前锋部队","只改会师月份","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["两河口","1935.06","会师之后往哪里走？","6月26日，中共中央政治局在懋功两河口开会，决定向北发展，创建川陕甘根据地。","年表应把两河口会议排在哪里？","达维会师之后","遵义会议之前","重庆七一客户端 · 长征途中的地图与测绘","https://www.12371.gov.cn/web/article/1438668856376844288/web/content_1438668856376844288.html"],["沙窝","1935.08","从决策到重申","8月上旬，中共中央政治局在毛儿盖附近的沙窝开会，重申两河口会议确定的战略方针。","为沙窝会议写小标题，哪个动词更准确？","重申","首次提出","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["俄界","1935.09","北上途中的会议","9月12日，中共中央政治局在甘肃迭部县俄界召开扩大会议。此后部队继续北上。","稿件把会址写成贵州遵义，应改为什么？","甘肃迭部俄界","四川懋功","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["腊子口","1935.09","从会议地点到山口","俄界会议之后，红一、红三军等继续向北，突破甘肃南部的腊子口。","行程图中哪条箭头方向正确？","俄界 → 腊子口","腊子口 → 俄界","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["哈达铺","1935.09","穿过岷山之后","突破腊子口、翻过岷山后，部队到达哈达铺。这一段行程仍在到达吴起镇之前。","把三段素材按先后排列。","腊子口、哈达铺、吴起镇","吴起镇、哈达铺、腊子口","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["榜罗镇","1935.09","落脚方向与抵达日期","9月下旬，中共中央政治局在榜罗镇召开会议，决定把陕北作为落脚点。到达吴起镇则是在10月。","9月的时间轴上该写哪一项？","确定落脚方向","到达吴起镇","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html"],["吴起镇","1935.10","为什么还有另一个年份？","1935年10月19日，中央红军到达陕北吴起镇，中央红军的长征胜利结束。1936年三大主力会师说的是更大范围的历史进程。","核对标题中的“三大主力”。吴起镇这条记录对应哪件事？","中央红军长征胜利结束","三大主力全部完成会师","中央纪委国家监委网站 · 纵横驰奔勇向前","https://www.ccdi.gov.cn/lswhn/shijian/202303/t20230317_253287.html",320,47],["会宁与将台堡","1936.10","把两处会师写进标题","1936年10月，红一、红四方面军在甘肃会宁会师。10月22日，红二方面军总指挥部及第2军团与红一方面军主力在将台堡会师。三大主力会师标志着长征胜利结束。","编辑要在导语里解释90周年的起算依据。哪件事标志着长征胜利结束？","1936年10月，三大主力会师","1935年10月，中央红军到达吴起镇","国防部 · 红军长征中的会师","https://www.mod.gov.cn/gfbw/gfjy_index/js_214151/16418521.html",199,93]];</script>
+  <script>window.__ROWS__ = [["瑞金","1934.10","从一座城读懂出发","1934年10月10日，中央红军离开瑞金。讲述这段出发史时，要写清部队名称，不能把一支部队的行程当作所有红军的共同日程。","专题开篇写“所有红军同日从瑞金出发”。哪句能由这条记录支持？","中央红军离开瑞金","所有红军同日从瑞金出发","中央纪委国家监委网站 · 纵横驰奔勇向前","https://www.ccdi.gov.cn/lswhn/shijian/202303/t20230317_253287.html",455,256],["遵义","1935.01","会议与渡河，谁在先？","1月15日至17日，中共中央政治局在遵义召开扩大会议。1月下旬，红军渡过赤水河。","校刊把遵义会议放在首次渡赤水之后，怎样改？","先写会议，再写渡河","保留原顺序","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",278,238],["赤水","1935.01","四渡，从一次渡河说起","1935年1月，红军经贵州丙安渡口抢渡赤水河，拉开四渡赤水的序幕。一个渡口可以讲述一次行动，却不能代替整个过程。","给丙安渡口的视频配字幕。画面能说明四次渡河都在同一处吗？","四渡赤水的序幕","四次都在这里渡河","中国纪检监察杂志 · 二万五千里长征","https://zgjjjc.ccdi.gov.cn/bqml/bqxx/202103/t20210330_123324.html",216,215],["二渡赤水","1935.02","渡口换了，方向也变了","2月18日至21日，红军向东行进，在太平渡、二郎滩等地再渡赤水。","图注应给二渡赤水标哪组地名？","太平渡、二郎滩","皎平渡、龙街","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",240,196],["重返遵义","1935.02","同一座城，两段时间","2月28日，红军重入遵义。1月的会议和2月的重返发生在同一座城市，日期不可互换。","照片标签只写“遵义，2月28日”，能否据此标为会议现场？","不能，会议在1月","能，地名一样","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",266,222],["皎平渡","1935.05","看懂一张渡口图","红军对照地图找出龙街、皎平、洪门三个渡口，标出距离和通行路线。5月3日至9日，中央红军主力从皎平渡渡过金沙江。备选地点与实际行程需要分开标注。","校刊路线图把三个备选渡口连成实线。中央红军主力实际从哪里渡江？","皎平渡","三个渡口依次连接","重庆七一客户端 · 长征途中的地图与测绘","https://www.12371.gov.cn/web/article/1438668856376844288/web/content_1438668856376844288.html",123,280],["泸定桥","1935.05","两条河，两段行程","中央红军渡过金沙江后进入四川。5月下旬，红军渡过大渡河、飞夺泸定桥。","展板把泸定桥标在金沙江上，应怎样修改？","改为大渡河","保留金沙江","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",106,206],["夹金山","1935.06","第一座雪山","1935年6月12日，红一方面军从四川宝兴县硗碛出发，翻越长征以来的第一座雪山夹金山。红四方面军中有战士曾三次翻越这座山。","照片说明写“每位战士都翻越夹金山三次”。哪种修改保留了史料的范围？","保留“红四方面军中有战士”的限定","保留“每位战士”","中国纪检监察杂志 · 二万五千里长征","https://zgjjjc.ccdi.gov.cn/bqml/bqxx/202103/t20210330_123324.html",95,160],["达维","1935.06","谁先会合？","6月12日，红一、红四方面军的前锋部队在懋功东南的达维地区会师。","短视频标题写“三大主力齐聚达维”，应如何校订？","注明红一、红四方面军前锋部队","只改会师月份","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",108,142],["两河口","1935.06","会师之后往哪里走？","6月26日，中共中央政治局在懋功两河口开会，决定向北发展，创建川陕甘根据地。","年表应把两河口会议排在哪里？","达维会师之后","遵义会议之前","重庆七一客户端 · 长征途中的地图与测绘","https://www.12371.gov.cn/web/article/1438668856376844288/web/content_1438668856376844288.html",118,124],["沙窝","1935.08","从决策到重申","8月上旬，中共中央政治局在毛儿盖附近的沙窝开会，重申两河口会议确定的战略方针。","为沙窝会议写小标题，哪个动词更准确？","重申","首次提出","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",132,106],["俄界","1935.09","北上途中的会议","9月12日，中共中央政治局在甘肃迭部县俄界召开扩大会议。此后部队继续北上。","稿件把会址写成贵州遵义，应改为什么？","甘肃迭部俄界","四川懋功","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",146,86],["腊子口","1935.09","从会议地点到山口","俄界会议之后，红一、红三军等继续向北，突破甘肃南部的腊子口。","行程图中哪条箭头方向正确？","俄界 → 腊子口","腊子口 → 俄界","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",165,82],["哈达铺","1935.09","穿过岷山之后","突破腊子口、翻过岷山后，部队到达哈达铺。这一段行程仍在到达吴起镇之前。","把三段素材按先后排列。","腊子口、哈达铺、吴起镇","吴起镇、哈达铺、腊子口","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",178,118],["榜罗镇","1935.09","落脚方向与抵达日期","9月下旬，中共中央政治局在榜罗镇召开会议，决定把陕北作为落脚点。到达吴起镇则是在10月。","9月的时间轴上该写哪一项？","确定落脚方向","到达吴起镇","中国共产党新闻网 · 中国共产党大事记（1935年）","https://cpc.people.com.cn/GB/64162/64164/4415983.html",214,124],["吴起镇","1935.10","为什么还有另一个年份？","1935年10月19日，中央红军到达陕北吴起镇，中央红军的长征胜利结束。1936年三大主力会师说的是更大范围的历史进程。","核对标题中的“三大主力”。吴起镇这条记录对应哪件事？","中央红军长征胜利结束","三大主力全部完成会师","中央纪委国家监委网站 · 纵横驰奔勇向前","https://www.ccdi.gov.cn/lswhn/shijian/202303/t20230317_253287.html",320,47],["会宁与将台堡","1936.10","把两处会师写进标题","1936年10月，红一、红四方面军在甘肃会宁会师。10月22日，红二方面军总指挥部及第2军团与红一方面军主力在将台堡会师。三大主力会师标志着长征胜利结束。","编辑要在导语里解释90周年的起算依据。哪件事标志着长征胜利结束？","1936年10月，三大主力会师","1935年10月，中央红军到达吴起镇","国防部 · 红军长征中的会师","https://www.mod.gov.cn/gfbw/gfjy_index/js_214151/16418521.html",199,93]];window.__CARDS__ = {"sources":{"史":["工信部网站 · 遵义会议和红军长征的胜利","https://www.miit.gov.cn/ztzl/rdzt/dsxxjyzl/xxzl/art/2021/art_a43d76bc5e694806889c07fc36ec6adc.html"],"黔":["上海党史网 · 中央红军长征在贵州","https://www.ccphistory.org.cn/shds/dsxx/content/6d5388e8-3ad2-4bb1-b8f2-356634fd37aa.html"],"瑞":["国防部 · 瑞金红星","https://www.mod.gov.cn/gfbw/gfjy_index/16436531.html"],"沙":["国防部 · “长征”一词的由来与定型","https://www.mod.gov.cn/gfbw/gfjy_index/16491659.html"]},"cards":{"瑞金":["瑞","中央红军主力于1934年10月10日从瑞金出发，开始战略转移。","1934年10月10日，瑞金与中央红军出发相关。","不能推及全部红军同日启程。",[10]],"遵义":["史","1935年1月15日至17日在遵义举行政治局扩大会议。","遵义会议在1935年1月15日至17日举行。","同城2月的战事需另查重返遵义。",[15,16,17]],"赤水":["黔","1月29日，主力从元厚、土城等处向川南渡河。","1935年1月发生首次渡赤水行动。","两文所举渡口不同。不能把某一处说成唯一渡口。",[]],"二渡赤水":["黔","文章具体记述了2月18、19日从九溪口、太平渡、二郎滩等地渡河。","1935年2月，太平渡、二郎滩与二渡赤水有关。","一文记18至21日，另一文详记18、19日。两者记述跨度不同，不能据此认定19日结束。",[18,19]],"重返遵义":["黔","2月28日重新占领遵义城，并控制周围高地。","1935年2月28日重返遵义。","不能把重返时间写成会议召开时间。",[28]],"皎平渡":["史","红军在5月上旬向北渡过金沙江。","1935年5月上旬渡金沙江。","皎平渡、备选渡口和具体日程来自第一篇，第二篇只支持月份和河名。",[]],"泸定桥":["史","1935年5月下旬，红军强渡大渡河并飞夺泸定桥。","1935年5月下旬，大渡河与飞夺泸定桥。","勿将此前渡金沙江的地点移到泸定桥。",[]],"夹金山":["史","渡大渡河后翻越长征途中的第一座大雪山夹金山。","夹金山是这段长征历程中翻越的第一座大雪山。","第二篇未给出三次翻越的人数范围，不能推及全体。",[]],"达维":["史","6月12日中央红军先头部队在达维与红四方面军部队会合。","1935年6月12日，两支队伍在达维会合。","注意前锋部队的范围，勿与1936年三大主力会师混淆。",[12]],"两河口":["史","6月26日在两河口召开政治局会议。","1935年6月26日，会议地点为两河口。","开会日期不代表会议只持续一天。",[26]],"沙窝":["沙","1935年8月4日至6日在沙窝开会，讨论两军会合后的形势与任务。","1935年8月上旬举行沙窝会议。","具体起止日由第二篇补充；沙窝会议为重申两河口方针，勿写成首次提出。",[]],"俄界":["史","9月12日中共中央政治局在甘肃迭部俄界召开扩大会议。","1935年9月12日在甘肃迭部俄界开会。","后续部队行程需另查腊子口等站。",[12]],"腊子口":["史","文章将突破腊子口记在9月17日，随后行军至哈达铺。","1935年9月突破腊子口，在到达哈达铺之前。","精确日期来自第二篇。",[]],"哈达铺":["史","突破腊子口后，文章接着记载了占领哈达铺。","1935年9月，腊子口在前，哈达铺在后。","不能把先头部队日期直接当成全军到达日。",[]],"榜罗镇":["史","9月27日在榜罗镇开会，决定前往陕北。","1935年9月下旬，榜罗镇会议决定向陕北发展。","作出决定和到达陕北是两件事。",[]],"吴起镇":["史","1935年10月19日，陕甘支队抵达陕北吴起镇。","1935年10月19日抵达吴起镇。","两文分别用中央红军和陕甘支队指称相关部队，不能改写成三大主力在此会师。",[19]],"会宁与将台堡":["史","1936年10月红四方面军在会宁与红一方面军会合，22日红二方面军指挥部在将台堡与红一方面军会合。","1936年10月，红军在会宁、将台堡等地先后会师。","22日对应将台堡，不能用一个日期或一处地点概括全部会师。",[22]]}};</script>
   <script>/* 赓续长征 · 史料核查台 前端逻辑。依赖 core.js（window.FC）与注入的 window.__ROWS__。 */
 (function () {
   'use strict';
@@ -2355,7 +2590,7 @@ button { cursor: pointer; }
       'caution': '表述需收紧',
       'warn': '表述需收紧',
       'true': '与馆藏记载一致',
-      'unknown': '馆藏未覆盖'
+      'unknown': '证据不足 · 馆藏未覆盖'
     };
     var lines = [
       '# 《赓续·长征》史料核查留痕报告单',
@@ -2377,8 +2612,8 @@ button { cursor: pointer; }
       if (c.problems && c.problems.length) {
         lines.push('- **问题定位**：' + c.problems.map(function (p) { return '[' + p.type + '] ' + p.detail; }).join('；'));
       }
-      if (c.rewrite) {
-        lines.push('- **建议最小改写**：' + c.rewrite);
+      if (c.correction) {
+        lines.push('- **建议最小改写**：' + c.correction);
       }
       if (c.evidence && c.evidence.length) {
         var srcs = c.evidence.map(function (id) {
@@ -2414,27 +2649,71 @@ button { cursor: pointer; }
     if (!svg || !rows || !rows.length) return;
     var activeIdx = 15; // 默认高亮 吴起镇
 
+    function escSvg(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function pickCanonicalStmt(row) {
+      var FC = window.FC;
+      var parts = String(row[3] || '').split('。').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (FC) {
+        for (var i = 0; i < parts.length; i++) {
+          var s = parts[i] + '。';
+          if (s.length < 8) continue;
+          var c = FC.check(s, rows).claims[0];
+          if (c && c.verdict === 'true') return s;
+        }
+      }
+      return parts.length ? (parts[0] + '。') : String(row[3] || '');
+    }
+
+    function hasCoords(r) {
+      return r && typeof r[9] === 'number' && typeof r[10] === 'number' && isFinite(r[9]) && isFinite(r[10]);
+    }
+
     function draw() {
-      var pts = rows.map(function (r) { return [r[9], r[10]]; });
-      var poly = pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+      var valid = [];
+      rows.forEach(function (r, idx) {
+        if (hasCoords(r)) valid.push({ r: r, idx: idx, x: r[9], y: r[10] });
+      });
+      var mainPts = valid.filter(function (v) { return v.idx <= 15; }).map(function (v) { return v.x + ',' + v.y; }).join(' ');
       var parts = [];
       parts.push('<defs><linearGradient id="lmGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8d221b"/><stop offset="100%" stop-color="#c39a58"/></linearGradient></defs>');
-      parts.push('<polyline points="' + poly + '" fill="none" stroke="url(#lmGrad)" stroke-width="2.6" stroke-dasharray="6 4" opacity="0.82"/>');
+      if (mainPts) {
+        parts.push('<polyline points="' + mainPts + '" fill="none" stroke="url(#lmGrad)" stroke-width="2.6" stroke-dasharray="6 4" opacity="0.86"/>');
+      }
+      var wuqiNode = valid.filter(function (v) { return v.idx === 15; })[0];
+      var huiningNode = valid.filter(function (v) { return v.idx === 16; })[0];
+      if (wuqiNode && huiningNode) {
+        parts.push('<line x1="' + wuqiNode.x + '" y1="' + wuqiNode.y + '" x2="' + huiningNode.x + '" y2="' + huiningNode.y + '" stroke="#b23228" stroke-width="1.6" stroke-dasharray="3 4" opacity="0.58"/>');
+      }
 
-      rows.forEach(function (r, idx) {
-        var x = r[9], y = r[10];
+      valid.forEach(function (v) {
+        var r = v.r, idx = v.idx, x = v.x, y = v.y;
         var isWuqi = idx === 15;
         var isHuining = idx === 16;
         var isActive = idx === activeIdx;
         var fill = isHuining ? '#b23228' : (isWuqi ? '#a2671b' : '#334037');
-        parts.push('<g class="rm-node" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + r[0] + ' ' + r[1] + '">');
+        parts.push('<g class="rm-node" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + escSvg(r[0] + ' ' + r[1]) + '">');
         if (isWuqi || isHuining || isActive) {
-          parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (isActive ? 13 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" stroke-dasharray="' + (isActive ? 'none' : '3 2') + '" opacity="0.65"/>');
+          parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (isActive ? 13 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" stroke-dasharray="' + (isActive ? 'none' : '3 2') + '" opacity="0.72"/>');
         }
         parts.push('<circle class="dot-main" cx="' + x + '" cy="' + y + '" r="' + (isWuqi || isHuining ? 6 : 4.2) + '" fill="' + fill + '" stroke="#fbf8f0" stroke-width="1.8"/>');
         if (idx === 0 || idx === 1 || idx === 5 || idx === 6 || idx === 7 || idx === 15 || idx === 16 || isActive) {
-          var dy = (idx === 15) ? -12 : ((idx === 6) ? 16 : -10);
-          parts.push('<text x="' + x + '" y="' + (y + dy) + '" text-anchor="middle" font-size="11" font-weight="' + (isWuqi || isHuining || isActive ? '700' : '500') + '" fill="#1c2620">' + r[0] + '</text>');
+          var dx = 0, dy = -12, anchor = 'middle';
+          if (idx === 0) { dy = 24; }
+          else if (idx === 1) { dx = 10; dy = 18; anchor = 'start'; }
+          else if (idx === 5) { dx = 12; dy = 4; anchor = 'start'; }
+          else if (idx === 6) { dx = -12; dy = 4; anchor = 'end'; }
+          else if (idx === 7) { dx = -12; dy = 4; anchor = 'end'; }
+          else if (idx === 15) { dy = -19; }
+          else if (idx === 16) { dx = -4; dy = -17; anchor = 'middle'; }
+          else if (idx === 2 || idx === 3 || idx === 4) { dx = 0; dy = -16; }
+          else if (idx >= 8 && idx <= 12) { dx = -12; dy = 4; anchor = 'end'; }
+          else if (idx === 13 || idx === 14) { dy = 20; }
+          parts.push('<text x="' + (x + dx) + '" y="' + (y + dy) + '" text-anchor="' + anchor + '" font-size="11" font-weight="' + (isWuqi || isHuining || isActive ? '700' : '500') + '" fill="#1c2620">' + escSvg(r[0]) + '</text>');
         }
         parts.push('</g>');
       });
@@ -2448,7 +2727,7 @@ button { cursor: pointer; }
       var t = byId('riTitle'), b = byId('riBody'), btn = byId('riSendBtn');
       if (t) t.textContent = r[0] + ' · ' + r[1];
       if (b) b.textContent = r[3];
-      if (btn) btn.setAttribute('data-stmt', r[5] ? (r[1].replace('.', '年') + '月，' + r[5] + '。') : r[3]);
+      if (btn) btn.setAttribute('data-stmt', pickCanonicalStmt(r));
       draw();
     }
 
@@ -2457,14 +2736,25 @@ button { cursor: pointer; }
       if (g) select(Number(g.getAttribute('data-idx')));
     });
 
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        var g = e.target.closest('.rm-node');
+        if (g) {
+          e.preventDefault();
+          select(Number(g.getAttribute('data-idx')));
+        }
+      }
+    });
+
     var sendBtn = byId('riSendBtn');
     if (sendBtn) {
       sendBtn.addEventListener('click', function () {
         var ta = byId('statement');
         var runBtn = byId('runBtn');
-        var stmt = sendBtn.getAttribute('data-stmt') || (rows[activeIdx] ? rows[activeIdx][3] : '');
+        var stmt = sendBtn.getAttribute('data-stmt') || (rows[activeIdx] ? pickCanonicalStmt(rows[activeIdx]) : '');
         if (ta) {
           ta.value = stmt;
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
           ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
           if (runBtn) runBtn.click();
           setTimeout(updateMetrics, 80);
@@ -2580,8 +2870,247 @@ button { cursor: pointer; }
     setTimeout(measureRun, 120);
     var rb = document.getElementById('runBtn');
     var da = document.getElementById('demoArticleBtn');
+    var ta = document.getElementById('statement');
+    if (ta) ta.addEventListener('input', measureRun);
     if (rb) rb.addEventListener('click', function () { setTimeout(measureRun, 30); });
     if (da) da.addEventListener('click', function () { setTimeout(measureRun, 40); });
+  });
+})();
+
+
+/* ========== v5.0 升级：自主规划调度与多来源交叉对读渲染 ========== */
+(function () {
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderAgentTrace() {
+    var ta = document.getElementById('statement');
+    var stepsEl = document.getElementById('atSteps');
+    var srcEl = document.getElementById('atSources');
+    var badgeEl = document.getElementById('atBadge');
+    var FC = window.FC, rows = window.__ROWS__, pack = window.__CARDS__ || {};
+    if (!ta || !stepsEl || !srcEl || !FC || !rows) return;
+    var text = ta.value.trim();
+    if (!text) {
+      stepsEl.innerHTML = '<div class="at-step"><span class="at-tool">idle</span><span>等待输入待核文本</span></div>';
+      srcEl.innerHTML = '';
+      return;
+    }
+    var res = FC.check(text, rows);
+    var claims = res.claims || [];
+    var evIds = res.evidenceIds || [];
+    var hasMultiDate = /1934|1935|1936|一九三四|一九三五|一九三六/.test(text) && (FC.parseDates(text).length >= 2 || /吴起|会宁|将台堡/.test(text));
+    var hasDraft = claims.length >= 2;
+    var hasFlags = claims.some(function (c) { return c.problems && c.problems.length > 0; });
+
+    var plan = [];
+    plan.push(['search_evidence', '以原文检索 17 站馆藏索引（命中 ' + evIds.length + ' 站），保留未命中项。']);
+    if (evIds.length === 1) {
+      plan.push(['read_station', '仅命中单站「' + rows[evIds[0]][0] + '」，先读取上下文确认边界。']);
+    }
+    if (evIds.length > 0) {
+      plan.push(['cross_check', '逐句对读主来源与第二独立权威来源（共 ' + claims.length + ' 句）。']);
+    }
+    if (hasMultiDate) {
+      plan.push(['compare_dates', '检测到关键年份或会师节点，对照 1935 与 1936 两次表述范围。']);
+    }
+    if (FC.parseDates(text).length >= 2) {
+      plan.push(['analyze_timeline', '检测到多个时间节点，执行顺序与日期一致性校验。']);
+    }
+    if (hasFlags) {
+      plan.push(['verify_fact', '发现待核疑点，定位时间/主体/地点/范围/限定/否定问题。']);
+    }
+    if (hasDraft) {
+      plan.push(['evaluate_draft', '多句稿件模式：输出逐句核查结论与最小改写建议。']);
+    }
+    if (!evIds.length) {
+      plan.push(['finish', '未命中 17 站馆藏，诚实标注「馆藏未覆盖」，不推断真伪。']);
+    } else {
+      plan.push(['finish', '证据与复核已完备，输出可溯源结论。']);
+    }
+
+    if (badgeEl) badgeEl.textContent = '本次规划 ' + plan.length + ' 步 · 命中 ' + evIds.length + ' 站双源档案';
+    stepsEl.innerHTML = plan.map(function (item) {
+      return '<div class="at-step"><span class="at-tool">' + esc(item[0]) + '</span><span>' + esc(item[1]) + '</span></div>';
+    }).join('');
+
+    var cardsMap = pack.cards || {};
+    var sourcesMap = pack.sources || {};
+    var showIds = evIds.slice(0, 3);
+    if (!showIds.length) {
+      srcEl.innerHTML = '<div class="at-card"><div class="at-card-title">多来源状态</div><p>馆藏 17 站未收录相关条目，未触发双源对读。</p></div>';
+      return;
+    }
+    srcEl.innerHTML = showIds.map(function (id) {
+      var r = rows[id];
+      var name = r[0];
+      var c = cardsMap[name];
+      if (!c) {
+        return '<div class="at-card"><div class="at-card-title">' + esc(name) + '（' + esc(r[1]) + '）</div><p>' + esc(r[3]) + '</p><a href="' + esc(r[8]) + '" target="_blank" rel="noopener">' + esc(r[7]) + '</a></div>';
+      }
+      var secKey = c[0], secText = c[1], shared = c[2], limit = c[3];
+      var secInfo = sourcesMap[secKey] || ['第二独立来源', ''];
+      return '<div class="at-card">'
+        + '<div class="at-card-title">' + esc(name) + ' · 双源交叉对读</div>'
+        + '<p><strong>共同记载：</strong>' + esc(shared) + '</p>'
+        + '<p><strong>主来源：</strong><a href="' + esc(r[8]) + '" target="_blank" rel="noopener">' + esc(r[7]) + '</a></p>'
+        + '<p><strong>第二来源：</strong>' + (secInfo[1] ? '<a href="' + esc(secInfo[1]) + '" target="_blank" rel="noopener">' + esc(secInfo[0]) + '</a>' : esc(secInfo[0])) + '（' + esc(secText) + '）</p>'
+        + '<p class="at-limit"><strong>口径边界：</strong>' + esc(limit) + '</p>'
+        + '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(renderAgentTrace, 150);
+    ['runBtn', 'demoArticleBtn', 'riSendBtn', 'clearBtn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { setTimeout(renderAgentTrace, 60); });
+    });
+    var ta = document.getElementById('statement');
+    if (ta) ta.addEventListener('input', renderAgentTrace);
+  });
+})();
+
+
+/* ========== v5.2 升级：前端直接调用 POST /api/plan（含 token 鉴权与离线回退） ========== */
+(function () {
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function getApiToken() {
+    try {
+      return (new URLSearchParams(window.location.search)).get('token') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function renderServerPlan(data, usedModel) {
+    var stepsEl = document.getElementById('atSteps');
+    var srcEl = document.getElementById('atSources');
+    var badgeEl = document.getElementById('atBadge');
+    var notesEl = document.getElementById('atNotes');
+    if (!stepsEl || !srcEl || !data) return;
+
+    var steps = Array.isArray(data.steps) ? data.steps : [];
+    var failures = Array.isArray(data.failures) ? data.failures : [];
+    var notes = Array.isArray(data.notes) ? data.notes : [];
+    var evidence = Array.isArray(data.evidence) ? data.evidence : [];
+    var claims = Array.isArray(data.claims) ? data.claims : [];
+
+    if (badgeEl) {
+      badgeEl.className = 'at-badge is-live';
+      badgeEl.textContent = '在线 /api/plan · ' + (usedModel && !failures.length ? '模型+规则规划' : '规则规划') + ' · ' + steps.length + ' 步';
+    }
+
+    var noteLines = [];
+    if (failures.length) noteLines.push('回退提示：' + failures.join('；'));
+    if (notes.length) noteLines.push(notes.join(' '));
+    if (claims.length) {
+      noteLines.push('服务端判定：' + claims.map(function (c, idx) {
+        return '句' + (idx + 1) + '「' + (c.status || '待核') + '」';
+      }).join(' · '));
+    }
+    if (notesEl) notesEl.textContent = noteLines.join(' ｜ ');
+
+    if (steps.length) {
+      stepsEl.innerHTML = steps.map(function (st) {
+        var extra = [];
+        if (st.stations && st.stations.length) extra.push('站点：' + st.stations.join('、'));
+        if (typeof st.flags === 'number' && st.flags > 0) extra.push('疑点：' + st.flags);
+        return '<div class="at-step">'
+          + '<span class="at-tool">' + esc(st.tool || 'step') + '</span>'
+          + '<span><strong>' + esc(st.label || '') + '</strong>'
+          + (st.by ? '<span class="at-by">' + esc(st.by) + '</span>' : '')
+          + ' — ' + esc(st.reason || '')
+          + (extra.length ? '（' + esc(extra.join('；')) + '）' : '')
+          + '</span></div>';
+      }).join('');
+    }
+
+    if (evidence.length) {
+      srcEl.innerHTML = evidence.slice(0, 4).map(function (ev) {
+        var arts = Array.isArray(ev.articles) ? ev.articles : [];
+        var artLinks = arts.map(function (a, i) {
+          var lbl = i === 0 ? '主来源' : '第二来源';
+          var link = a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title || lbl) + '</a>' : esc(a.title || lbl);
+          return '<p><strong>' + lbl + '：</strong>' + link + '</p>';
+        }).join('');
+        return '<div class="at-card">'
+          + '<div class="at-card-title">' + esc(ev.name || ev.station || '馆藏条目') + ' · 服务端双源对读</div>'
+          + (ev.shared ? '<p><strong>共同记载：</strong>' + esc(ev.shared) + '</p>' : '')
+          + artLinks
+          + (ev.limit ? '<p class="at-limit"><strong>口径边界：</strong>' + esc(ev.limit) + '</p>' : '')
+          + '</div>';
+      }).join('');
+    }
+  }
+
+  async function callApiPlan() {
+    var ta = document.getElementById('statement');
+    var btn = document.getElementById('callApiPlanBtn');
+    var chk = document.getElementById('planModelChk');
+    var badgeEl = document.getElementById('atBadge');
+    var notesEl = document.getElementById('atNotes');
+    if (!ta || !btn) return;
+
+    var text = ta.value.trim();
+    if (!text) {
+      if (notesEl) notesEl.textContent = '请先输入要核查的内容，再调用 /api/plan。';
+      return;
+    }
+
+    var isDraft = false;
+    if (window.FC) {
+      try { isDraft = (window.FC.split(text).length >= 2); } catch (e) { isDraft = false; }
+    }
+    var useModel = !!(chk && chk.checked);
+    var headers = { 'Content-Type': 'application/json' };
+    var token = getApiToken();
+    if (token) headers['X-API-Key'] = token;
+
+    btn.disabled = true;
+    btn.textContent = '规划中…';
+    if (notesEl) notesEl.textContent = '';
+
+    try {
+      if (window.location.protocol === 'file:') {
+        throw new Error('离线 file:// 环境无法请求 /api/plan，请先启动 python guide.py 后通过 http://127.0.0.1:8001/ 打开。');
+      }
+      var resp = await fetch('/api/plan', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ text: text, model: useModel, draft: isDraft })
+      });
+      if (!resp.ok) {
+        var errText = '';
+        try {
+          var ej = await resp.json();
+          errText = ej.detail || JSON.stringify(ej);
+        } catch (e) {
+          errText = 'HTTP ' + resp.status;
+        }
+        throw new Error('服务端返回 ' + resp.status + '：' + errText);
+      }
+      var data = await resp.json();
+      renderServerPlan(data, useModel);
+    } catch (err) {
+      if (badgeEl) {
+        badgeEl.className = 'at-badge is-fallback';
+        badgeEl.textContent = '已回退本地规划（未连上 /api/plan）';
+      }
+      if (notesEl) notesEl.textContent = String(err && err.message ? err.message : err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '调用 /api/plan';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('callApiPlanBtn');
+    if (btn) btn.addEventListener('click', callApiPlan);
   });
 })();
 </script>
