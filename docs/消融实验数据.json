@@ -1,0 +1,115 @@
+{
+  "timestamp": "2026-12-30T07:08:58.535Z",
+  "station_count": 17,
+  "full_with_stripMetaQuery": {
+    "caught": 135,
+    "total": 135,
+    "rate": 100,
+    "bySuffix": {
+      "(无后缀)": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，是否准确": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，不是吗": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，请判断是否准确": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，请区分是否错误": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，不能算错": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "？": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，这一说法正确吗": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，对吗": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      }
+    }
+  },
+  "ablated_without_stripMetaQuery": {
+    "caught": 135,
+    "total": 135,
+    "rate": 100,
+    "bySuffix": {
+      "(无后缀)": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，是否准确": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，不是吗": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，请判断是否准确": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，请区分是否错误": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，不能算错": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "？": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，这一说法正确吗": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      },
+      "，对吗": {
+        "caught": 15,
+        "total": 15,
+        "rate": 100
+      }
+    }
+  },
+  "recall_gain_pp": 0,
+  "batch_100_sentences": {
+    "sentence_count": 100,
+    "total_ms": 1.13,
+    "per_sentence_ms": 0.0113,
+    "throughput_per_sec": 88456
+  }
+}

@@ -713,3 +713,280 @@
     init();
   }
 })();
+
+
+/* ========== 省赛冲刺升级模块：时空路线图 + 核查留痕导出 + 实时体检 ========== */
+(function () {
+  function byId(id) { return document.getElementById(id); }
+
+  function updateMetrics() {
+    var box = byId('reportMetrics');
+    var ta = byId('statement');
+    var FC = window.FC;
+    var rows = window.__ROWS__;
+    if (!box || !ta || !FC || !rows) return;
+    var text = ta.value.trim();
+    if (!text) {
+      box.innerHTML = '<span class="rm-pill">实时体检 · 请输入待核文本</span>';
+      return;
+    }
+    var res = FC.check(text, rows);
+    var claims = res.claims || [];
+    var falseN = claims.filter(function (c) { return c.verdict === 'false'; }).length;
+    var softN = claims.filter(function (c) { return c.verdict === 'partial' || c.verdict === 'warn' || c.verdict === 'caution'; }).length;
+    var okN = claims.filter(function (c) { return c.verdict === 'true'; }).length;
+    var score = claims.length ? Math.round(((claims.length - falseN - softN * 0.5) / claims.length) * 100) : 100;
+    if (score < 0) score = 0;
+
+    var pills = [];
+    pills.push('<span class="rm-pill ' + (score >= 85 ? 'is-ok' : (score >= 50 ? 'is-warn' : 'is-bad')) + '">严谨度评分 ' + score + '/100</span>');
+    pills.push('<span class="rm-pill">共 ' + claims.length + ' 句</span>');
+    if (falseN) pills.push('<span class="rm-pill is-bad">与史料不符 ' + falseN + '</span>');
+    if (softN) pills.push('<span class="rm-pill is-warn">需收紧 ' + softN + '</span>');
+    if (okN) pills.push('<span class="rm-pill is-ok">与馆藏一致 ' + okN + '</span>');
+    box.innerHTML = pills.join('');
+  }
+
+  function buildMarkdownReport() {
+    var ta = byId('statement');
+    var FC = window.FC;
+    var rows = window.__ROWS__;
+    if (!ta || !FC || !rows) return '';
+    var text = ta.value.trim();
+    var res = FC.check(text, rows);
+    var now = new Date().toLocaleString('zh-CN');
+    var verdictMap = {
+      'false': '与史料不符',
+      'partial': '表述需收紧',
+      'caution': '表述需收紧',
+      'warn': '表述需收紧',
+      'true': '与馆藏记载一致',
+      'unknown': '馆藏未覆盖'
+    };
+    var lines = [
+      '# 《赓续·长征》史料核查留痕报告单',
+      '',
+      '- **核查时间**：' + now,
+      '- **对照馆藏**：17 站公开党史资料（1934.10 瑞金 — 1936.10 会宁与将台堡）',
+      '- **AI 内容标识**：本报告由本地规则引擎对照馆藏生成；若附在线审稿意见，含 AI 生成内容，发布前须人工复核。',
+      '',
+      '## 待核原文',
+      '',
+      '> ' + text.replace(/\n/g, '\n> '),
+      '',
+      '## 逐句核查明细',
+      ''
+    ];
+    (res.claims || []).forEach(function (c, i) {
+      lines.push('### 第 ' + (i + 1) + ' 句 · ' + (verdictMap[c.verdict] || c.verdict));
+      lines.push('- **原句**：' + c.text);
+      if (c.problems && c.problems.length) {
+        lines.push('- **问题定位**：' + c.problems.map(function (p) { return '[' + p.type + '] ' + p.detail; }).join('；'));
+      }
+      if (c.rewrite) {
+        lines.push('- **建议最小改写**：' + c.rewrite);
+      }
+      if (c.evidence && c.evidence.length) {
+        var srcs = c.evidence.map(function (id) {
+          var r = rows[id];
+          return r ? (r[0] + '（' + r[1] + '）：' + r[7] + ' ' + r[8]) : '';
+        }).filter(Boolean);
+        lines.push('- **馆藏出处**：' + srcs.join(' | '));
+      }
+      lines.push('');
+    });
+    lines.push('---');
+    lines.push('**复核签章**：＿＿＿＿＿＿＿＿　　**日期**：＿＿＿＿年＿＿月＿＿日');
+    return lines.join('\n');
+  }
+
+  function downloadMd() {
+    var md = buildMarkdownReport();
+    if (!md) return;
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '赓续长征-史料核查留痕单.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function renderRouteMap() {
+    var svg = byId('routeMapSvg');
+    var rows = window.__ROWS__;
+    if (!svg || !rows || !rows.length) return;
+    var activeIdx = 15; // 默认高亮 吴起镇
+
+    function draw() {
+      var pts = rows.map(function (r) { return [r[9], r[10]]; });
+      var poly = pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+      var parts = [];
+      parts.push('<defs><linearGradient id="lmGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8d221b"/><stop offset="100%" stop-color="#c39a58"/></linearGradient></defs>');
+      parts.push('<polyline points="' + poly + '" fill="none" stroke="url(#lmGrad)" stroke-width="2.6" stroke-dasharray="6 4" opacity="0.82"/>');
+
+      rows.forEach(function (r, idx) {
+        var x = r[9], y = r[10];
+        var isWuqi = idx === 15;
+        var isHuining = idx === 16;
+        var isActive = idx === activeIdx;
+        var fill = isHuining ? '#b23228' : (isWuqi ? '#a2671b' : '#334037');
+        parts.push('<g class="rm-node" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + r[0] + ' ' + r[1] + '">');
+        if (isWuqi || isHuining || isActive) {
+          parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (isActive ? 13 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" stroke-dasharray="' + (isActive ? 'none' : '3 2') + '" opacity="0.65"/>');
+        }
+        parts.push('<circle class="dot-main" cx="' + x + '" cy="' + y + '" r="' + (isWuqi || isHuining ? 6 : 4.2) + '" fill="' + fill + '" stroke="#fbf8f0" stroke-width="1.8"/>');
+        if (idx === 0 || idx === 1 || idx === 5 || idx === 6 || idx === 7 || idx === 15 || idx === 16 || isActive) {
+          var dy = (idx === 15) ? -12 : ((idx === 6) ? 16 : -10);
+          parts.push('<text x="' + x + '" y="' + (y + dy) + '" text-anchor="middle" font-size="11" font-weight="' + (isWuqi || isHuining || isActive ? '700' : '500') + '" fill="#1c2620">' + r[0] + '</text>');
+        }
+        parts.push('</g>');
+      });
+      svg.innerHTML = parts.join('');
+    }
+
+    function select(idx) {
+      activeIdx = idx;
+      var r = rows[idx];
+      if (!r) return;
+      var t = byId('riTitle'), b = byId('riBody'), btn = byId('riSendBtn');
+      if (t) t.textContent = r[0] + ' · ' + r[1];
+      if (b) b.textContent = r[3];
+      if (btn) btn.setAttribute('data-stmt', r[5] ? (r[1].replace('.', '年') + '月，' + r[5] + '。') : r[3]);
+      draw();
+    }
+
+    svg.addEventListener('click', function (e) {
+      var g = e.target.closest('.rm-node');
+      if (g) select(Number(g.getAttribute('data-idx')));
+    });
+
+    var sendBtn = byId('riSendBtn');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', function () {
+        var ta = byId('statement');
+        var runBtn = byId('runBtn');
+        var stmt = sendBtn.getAttribute('data-stmt') || (rows[activeIdx] ? rows[activeIdx][3] : '');
+        if (ta) {
+          ta.value = stmt;
+          ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (runBtn) runBtn.click();
+          setTimeout(updateMetrics, 80);
+        }
+      });
+    }
+
+    select(15);
+  }
+
+  function boot() {
+    updateMetrics();
+    renderRouteMap();
+    var runBtn = byId('runBtn');
+    var clearBtn = byId('clearBtn');
+    var ta = byId('statement');
+    var exportBtn = byId('exportMdBtn');
+    var printBtn = byId('printReportBtn');
+    if (runBtn) runBtn.addEventListener('click', function () { setTimeout(updateMetrics, 50); });
+    if (clearBtn) clearBtn.addEventListener('click', function () { setTimeout(updateMetrics, 50); });
+    if (ta) ta.addEventListener('input', updateMetrics);
+    if (exportBtn) exportBtn.addEventListener('click', downloadMd);
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
+  } else {
+    setTimeout(boot, 60);
+  }
+})();
+
+
+/* ========== 省赛终极打磨：17站自动播放 + 校园宣传稿一键体检示例 ========== */
+(function () {
+  function byId(id) { return document.getElementById(id); }
+
+  function bindExtras() {
+    var demoBtn = byId('demoArticleBtn');
+    if (demoBtn) {
+      demoBtn.addEventListener('click', function () {
+        var ta = byId('statement');
+        var runBtn = byId('runBtn');
+        if (!ta) return;
+        ta.value = [
+          '1934年10月10日，中央红军离开瑞金踏上征途。',
+          '1935年，红军三大主力在吴起镇会师，长征胜利结束。',
+          '1935年5月下旬，红军渡过大渡河、飞夺泸定桥。',
+          '1936年10月，红军三大主力在会宁和将台堡会师。'
+        ].join('\n');
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        if (runBtn) runBtn.click();
+        ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    var playBtn = byId('riPlayBtn');
+    var timer = null;
+    var curIdx = 0;
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+          playBtn.textContent = '自动播放行程';
+          return;
+        }
+        var svg = byId('routeMapSvg');
+        var rows = window.__ROWS__ || [];
+        if (!svg || !rows.length) return;
+        playBtn.textContent = '暂停播放';
+        curIdx = 0;
+        function step() {
+          var nodes = svg.querySelectorAll('.rm-node');
+          if (nodes[curIdx]) {
+            nodes[curIdx].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+          curIdx++;
+          if (curIdx >= rows.length) {
+            clearInterval(timer);
+            timer = null;
+            playBtn.textContent = '重新播放行程';
+          }
+        }
+        step();
+        timer = setInterval(step, 1400);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindExtras);
+  } else {
+    bindExtras();
+  }
+})();
+
+
+/* ========== 国赛冲刺升级：流水线实时耗时测量 ========== */
+(function () {
+  function measureRun() {
+    var ta = document.getElementById('statement');
+    var el = document.getElementById('pipelineTime');
+    if (!ta || !el || !window.FC || !window.__ROWS__) return;
+    var text = ta.value.trim();
+    if (!text) { el.textContent = '等待输入'; return; }
+    var t0 = performance.now();
+    var res = window.FC.check(text, window.__ROWS__);
+    var dt = (performance.now() - t0).toFixed(2);
+    el.textContent = '共 ' + (res.claims || []).length + ' 句 · ' + dt + ' ms';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(measureRun, 120);
+    var rb = document.getElementById('runBtn');
+    var da = document.getElementById('demoArticleBtn');
+    if (rb) rb.addEventListener('click', function () { setTimeout(measureRun, 30); });
+    if (da) da.addEventListener('click', function () { setTimeout(measureRun, 40); });
+  });
+})();

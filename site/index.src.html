@@ -111,6 +111,28 @@
               </div>
               <div class="samples" id="samples" aria-label="示例说法"></div>
 
+              <div class="report-bar" aria-label="核查留痕与稿件体检">
+                <div class="report-metrics" id="reportMetrics">
+                  <span class="rm-pill">实时体检 · 准备就绪</span>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-ghost btn-sm" id="demoArticleBtn" type="button">载入宣传稿示例</button>
+                  <button class="btn btn-ghost btn-sm" id="exportMdBtn" type="button">导出核查报告 (.md)</button>
+                  <button class="btn btn-ghost btn-sm" id="printReportBtn" type="button">打印留痕单</button>
+                </div>
+              </div>
+
+                            <div class="pipeline-strip" id="pipelineStrip" aria-label="四步核查流水线状态">
+                <span class="ps-step is-done">① 分句与元询问剥离</span>
+                <span class="ps-arrow">→</span>
+                <span class="ps-step is-done">② 17站馆藏对齐</span>
+                <span class="ps-arrow">→</span>
+                <span class="ps-step is-done">③ 六维诊断与最小改写</span>
+                <span class="ps-arrow">→</span>
+                <span class="ps-step is-done">④ 证据溯源与留痕</span>
+                <span class="ps-time" id="pipelineTime">本地即时响应</span>
+              </div>
+
               <div class="ai-review">
                 <div class="ai-review-head">
                   <p><b>AI 审稿意见</b>（可选）· 再挑一轮逻辑与表述的刺，不改史实判断</p>
@@ -223,6 +245,48 @@
           </div>
           <span class="side-note">1934.10 瑞金 → 1936.10 会宁 · 将台堡</span>
         </div>
+        <div class="route-map-card" aria-label="长征 17 站时空路线示意图">
+          <div class="route-map-head">
+            <div>
+              <strong>时空路线与会师辩证图谱</strong>
+              <span>点击任意节点查看史料要点；虚线金环特别标注 1935 与 1936 两个易混终点</span>
+            </div>
+            <div class="route-legend">
+              <span><i class="lg-dot lg-normal"></i>节点</span>
+              <span><i class="lg-dot lg-wuqi"></i>1935.10 吴起镇（中央红军）</span>
+              <span><i class="lg-dot lg-huining"></i>1936.10 会宁/将台堡（三大主力）</span>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <svg id="routeMapSvg" viewBox="0 0 540 310" role="img" aria-label="红军长征 17 站示意图"></svg>
+            <div class="route-inspector" id="routeInspector">
+              <div class="ri-kicker">点击节点查阅</div>
+              <h4 id="riTitle">吴起镇 · 1935.10</h4>
+              <p id="riBody">1935年10月19日，中央红军到达陕北吴起镇，中央红军的长征胜利结束。1936年三大主力会师说的是更大范围的历史进程。</p>
+              <div class="ri-actions">
+                <button class="btn btn-primary btn-sm" id="riSendBtn" type="button">带入工作台核查 ↑</button>
+                <button class="btn btn-ghost btn-sm" id="riPlayBtn" type="button">自动播放行程</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+                <div class="dialectic-strip" aria-label="1935与1936双终点辩证对照">
+          <div class="dia-card is-wuqi">
+            <div class="dia-tag">1935.10.19 · 陕北吴起镇</div>
+            <h4>中央红军到达陕北</h4>
+            <p><strong>部队主体：</strong>中央红军（红一方面军）</p>
+            <p><strong>历史口径：</strong>中央红军的长征胜利结束，并非红军三大主力会师。</p>
+          </div>
+          <div class="dia-vs" aria-hidden="true">VS</div>
+          <div class="dia-card is-huining">
+            <div class="dia-tag">1936.10 · 甘肃会宁 / 将台堡</div>
+            <h4>红军三大主力会师</h4>
+            <p><strong>部队主体：</strong>红一、红二、红四方面军</p>
+            <p><strong>历史口径：</strong>标志着中国工农红军长征胜利结束（90周年从此算起）。</p>
+          </div>
+        </div>
+
         <div class="archive" id="archiveList"></div>
         <p class="result-footnote">说明：本馆藏聚焦红军长征 17 个关键节点，不是长征史的全部。出处链接指向公开党史资料；如与权威出版物有出入，以权威出版物为准。</p>
       </div>

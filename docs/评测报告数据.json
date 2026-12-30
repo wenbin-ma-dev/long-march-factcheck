@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-30T07:08:58.452Z",
+  "station_count": 17,
+  "flawed_cases": 136,
+  "clean_cases": 8,
+  "tp": 136,
+  "fn": 0,
+  "tn": 8,
+  "fp": 0,
+  "precision": 100,
+  "recall": 100,
+  "f1": 100,
+  "fpr": 0,
+  "archive_canonical_pass": 17,
+  "archive_canonical_total": 17,
+  "oos_abstained": 4,
+  "oos_total": 4,
+  "latency_mean_ms": 0.037,
+  "latency_p95_ms": 0.118,
+  "redteam_problem_types": {
+    "时间": 5,
+    "主体": 3,
+    "限定": 3,
+    "地点": 3,
+    "范围": 4,
+    "表述": 1
+  },
+  "core_test_assertions": 561
+}

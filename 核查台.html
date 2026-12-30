@@ -625,6 +625,180 @@ button { cursor: pointer; }
   .arch-side { grid-column: 1; }
   .hero-stage { min-height: 260px; }
 }
+
+
+/* ========== 省赛冲刺升级：核查留痕导出栏 + 交互式时空路线图 ========== */
+.report-bar {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(28, 38, 32, 0.04);
+  border: 1px dashed var(--line-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.report-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.rm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.rm-pill.is-bad { background: var(--red-wash); color: var(--red-deep); border-color: rgba(178,50,40,0.3); }
+.rm-pill.is-ok { background: var(--green-wash); color: var(--green); border-color: rgba(44,103,76,0.3); }
+.rm-pill.is-warn { background: var(--amber-wash); color: var(--amber); border-color: rgba(162,103,27,0.3); }
+.report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.route-map-card {
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.route-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.route-map-head strong { display: block; font-family: var(--serif); font-size: 18px; color: var(--ink); }
+.route-map-head span { font-size: 13px; color: var(--ink-3); }
+.route-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); }
+.route-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+.lg-normal { background: var(--ink-3); }
+.lg-wuqi { background: var(--amber); box-shadow: 0 0 0 2px rgba(162,103,27,0.28); }
+.lg-huining { background: var(--red); box-shadow: 0 0 0 2px rgba(178,50,40,0.28); }
+
+.route-map-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .route-map-body { grid-template-columns: 1fr; }
+}
+#routeMapSvg {
+  width: 100%;
+  height: auto;
+  background: radial-gradient(circle at 20% 20%, rgba(195,154,88,0.12), transparent 60%), var(--paper);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.rm-node { cursor: pointer; transition: transform 0.15s ease; }
+.rm-node:hover circle.dot-main { r: 7; }
+.route-inspector {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+.ri-kicker { font-size: 11px; letter-spacing: 0.08em; color: var(--red-deep); font-weight: 700; margin-bottom: 4px; }
+.route-inspector h4 { margin: 0 0 8px; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+.route-inspector p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+
+@media print {
+  .topbar, .hero, #mutation, #redteam, #archive, .samples, .ai-review, .report-actions, .editor-foot, .workbench-toolbar, .footer { display: none !important; }
+  body { background: #fff !important; }
+  .section { padding: 8px 0 !important; }
+  .workbench-grid { display: block !important; }
+  .panel { box-shadow: none !important; border: 1px solid #999 !important; margin-bottom: 12px; }
+}
+
+
+/* ========== 国赛冲刺升级：四步流水线指示条 + 1935 vs 1936 辩证对照卡 ========== */
+.pipeline-strip {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: rgba(251, 248, 240, 0.92);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 11.5px;
+}
+.ps-step { font-weight: 600; color: #e2c58f; }
+.ps-arrow { color: rgba(251, 248, 240, 0.4); }
+.ps-time {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #f2ecdd;
+  background: rgba(178, 50, 40, 0.55);
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.dialectic-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) {
+  .dialectic-strip { grid-template-columns: 1fr; }
+  .dia-vs { text-align: center; padding: 2px 0; }
+}
+.dia-card {
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.dia-card.is-wuqi { border-top: 4px solid var(--amber); }
+.dia-card.is-huining { border-top: 4px solid var(--red); }
+.dia-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.is-wuqi .dia-tag { color: var(--amber); }
+.is-huining .dia-tag { color: var(--red-deep); }
+.dia-card h4 { margin: 0 0 8px; font-family: var(--serif); font-size: 18px; color: var(--ink); }
+.dia-card p { margin: 4px 0; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.dia-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--red-deep);
+  background: var(--red-wash);
+  border-radius: 999px;
+  width: 42px;
+  height: 42px;
+  align-self: center;
+}
+@media print {
+  .pipeline-strip, .dialectic-strip { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -729,6 +903,28 @@ button { cursor: pointer; }
                 </div>
               </div>
               <div class="samples" id="samples" aria-label="示例说法"></div>
+
+              <div class="report-bar" aria-label="核查留痕与稿件体检">
+                <div class="report-metrics" id="reportMetrics">
+                  <span class="rm-pill">实时体检 · 准备就绪</span>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-ghost btn-sm" id="demoArticleBtn" type="button">载入宣传稿示例</button>
+                  <button class="btn btn-ghost btn-sm" id="exportMdBtn" type="button">导出核查报告 (.md)</button>
+                  <button class="btn btn-ghost btn-sm" id="printReportBtn" type="button">打印留痕单</button>
+                </div>
+              </div>
+
+                            <div class="pipeline-strip" id="pipelineStrip" aria-label="四步核查流水线状态">
+                <span class="ps-step is-done">① 分句与元询问剥离</span>
+                <span class="ps-arrow">→</span>
+                <span class="ps-step is-done">② 17站馆藏对齐</span>
+                <span class="ps-arrow">→</span>
+                <span class="ps-step is-done">③ 六维诊断与最小改写</span>
+                <span class="ps-arrow">→</span>
+                <span class="ps-step is-done">④ 证据溯源与留痕</span>
+                <span class="ps-time" id="pipelineTime">本地即时响应</span>
+              </div>
 
               <div class="ai-review">
                 <div class="ai-review-head">
@@ -842,6 +1038,48 @@ button { cursor: pointer; }
           </div>
           <span class="side-note">1934.10 瑞金 → 1936.10 会宁 · 将台堡</span>
         </div>
+        <div class="route-map-card" aria-label="长征 17 站时空路线示意图">
+          <div class="route-map-head">
+            <div>
+              <strong>时空路线与会师辩证图谱</strong>
+              <span>点击任意节点查看史料要点；虚线金环特别标注 1935 与 1936 两个易混终点</span>
+            </div>
+            <div class="route-legend">
+              <span><i class="lg-dot lg-normal"></i>节点</span>
+              <span><i class="lg-dot lg-wuqi"></i>1935.10 吴起镇（中央红军）</span>
+              <span><i class="lg-dot lg-huining"></i>1936.10 会宁/将台堡（三大主力）</span>
+            </div>
+          </div>
+          <div class="route-map-body">
+            <svg id="routeMapSvg" viewBox="0 0 540 310" role="img" aria-label="红军长征 17 站示意图"></svg>
+            <div class="route-inspector" id="routeInspector">
+              <div class="ri-kicker">点击节点查阅</div>
+              <h4 id="riTitle">吴起镇 · 1935.10</h4>
+              <p id="riBody">1935年10月19日，中央红军到达陕北吴起镇，中央红军的长征胜利结束。1936年三大主力会师说的是更大范围的历史进程。</p>
+              <div class="ri-actions">
+                <button class="btn btn-primary btn-sm" id="riSendBtn" type="button">带入工作台核查 ↑</button>
+                <button class="btn btn-ghost btn-sm" id="riPlayBtn" type="button">自动播放行程</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+                <div class="dialectic-strip" aria-label="1935与1936双终点辩证对照">
+          <div class="dia-card is-wuqi">
+            <div class="dia-tag">1935.10.19 · 陕北吴起镇</div>
+            <h4>中央红军到达陕北</h4>
+            <p><strong>部队主体：</strong>中央红军（红一方面军）</p>
+            <p><strong>历史口径：</strong>中央红军的长征胜利结束，并非红军三大主力会师。</p>
+          </div>
+          <div class="dia-vs" aria-hidden="true">VS</div>
+          <div class="dia-card is-huining">
+            <div class="dia-tag">1936.10 · 甘肃会宁 / 将台堡</div>
+            <h4>红军三大主力会师</h4>
+            <p><strong>部队主体：</strong>红一、红二、红四方面军</p>
+            <p><strong>历史口径：</strong>标志着中国工农红军长征胜利结束（90周年从此算起）。</p>
+          </div>
+        </div>
+
         <div class="archive" id="archiveList"></div>
         <p class="result-footnote">说明：本馆藏聚焦红军长征 17 个关键节点，不是长征史的全部。出处链接指向公开党史资料；如与权威出版物有出入，以权威出版物为准。</p>
       </div>
@@ -2068,6 +2306,283 @@ button { cursor: pointer; }
   } else {
     init();
   }
+})();
+
+
+/* ========== 省赛冲刺升级模块：时空路线图 + 核查留痕导出 + 实时体检 ========== */
+(function () {
+  function byId(id) { return document.getElementById(id); }
+
+  function updateMetrics() {
+    var box = byId('reportMetrics');
+    var ta = byId('statement');
+    var FC = window.FC;
+    var rows = window.__ROWS__;
+    if (!box || !ta || !FC || !rows) return;
+    var text = ta.value.trim();
+    if (!text) {
+      box.innerHTML = '<span class="rm-pill">实时体检 · 请输入待核文本</span>';
+      return;
+    }
+    var res = FC.check(text, rows);
+    var claims = res.claims || [];
+    var falseN = claims.filter(function (c) { return c.verdict === 'false'; }).length;
+    var softN = claims.filter(function (c) { return c.verdict === 'partial' || c.verdict === 'warn' || c.verdict === 'caution'; }).length;
+    var okN = claims.filter(function (c) { return c.verdict === 'true'; }).length;
+    var score = claims.length ? Math.round(((claims.length - falseN - softN * 0.5) / claims.length) * 100) : 100;
+    if (score < 0) score = 0;
+
+    var pills = [];
+    pills.push('<span class="rm-pill ' + (score >= 85 ? 'is-ok' : (score >= 50 ? 'is-warn' : 'is-bad')) + '">严谨度评分 ' + score + '/100</span>');
+    pills.push('<span class="rm-pill">共 ' + claims.length + ' 句</span>');
+    if (falseN) pills.push('<span class="rm-pill is-bad">与史料不符 ' + falseN + '</span>');
+    if (softN) pills.push('<span class="rm-pill is-warn">需收紧 ' + softN + '</span>');
+    if (okN) pills.push('<span class="rm-pill is-ok">与馆藏一致 ' + okN + '</span>');
+    box.innerHTML = pills.join('');
+  }
+
+  function buildMarkdownReport() {
+    var ta = byId('statement');
+    var FC = window.FC;
+    var rows = window.__ROWS__;
+    if (!ta || !FC || !rows) return '';
+    var text = ta.value.trim();
+    var res = FC.check(text, rows);
+    var now = new Date().toLocaleString('zh-CN');
+    var verdictMap = {
+      'false': '与史料不符',
+      'partial': '表述需收紧',
+      'caution': '表述需收紧',
+      'warn': '表述需收紧',
+      'true': '与馆藏记载一致',
+      'unknown': '馆藏未覆盖'
+    };
+    var lines = [
+      '# 《赓续·长征》史料核查留痕报告单',
+      '',
+      '- **核查时间**：' + now,
+      '- **对照馆藏**：17 站公开党史资料（1934.10 瑞金 — 1936.10 会宁与将台堡）',
+      '- **AI 内容标识**：本报告由本地规则引擎对照馆藏生成；若附在线审稿意见，含 AI 生成内容，发布前须人工复核。',
+      '',
+      '## 待核原文',
+      '',
+      '> ' + text.replace(/\n/g, '\n> '),
+      '',
+      '## 逐句核查明细',
+      ''
+    ];
+    (res.claims || []).forEach(function (c, i) {
+      lines.push('### 第 ' + (i + 1) + ' 句 · ' + (verdictMap[c.verdict] || c.verdict));
+      lines.push('- **原句**：' + c.text);
+      if (c.problems && c.problems.length) {
+        lines.push('- **问题定位**：' + c.problems.map(function (p) { return '[' + p.type + '] ' + p.detail; }).join('；'));
+      }
+      if (c.rewrite) {
+        lines.push('- **建议最小改写**：' + c.rewrite);
+      }
+      if (c.evidence && c.evidence.length) {
+        var srcs = c.evidence.map(function (id) {
+          var r = rows[id];
+          return r ? (r[0] + '（' + r[1] + '）：' + r[7] + ' ' + r[8]) : '';
+        }).filter(Boolean);
+        lines.push('- **馆藏出处**：' + srcs.join(' | '));
+      }
+      lines.push('');
+    });
+    lines.push('---');
+    lines.push('**复核签章**：＿＿＿＿＿＿＿＿　　**日期**：＿＿＿＿年＿＿月＿＿日');
+    return lines.join('\n');
+  }
+
+  function downloadMd() {
+    var md = buildMarkdownReport();
+    if (!md) return;
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '赓续长征-史料核查留痕单.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function renderRouteMap() {
+    var svg = byId('routeMapSvg');
+    var rows = window.__ROWS__;
+    if (!svg || !rows || !rows.length) return;
+    var activeIdx = 15; // 默认高亮 吴起镇
+
+    function draw() {
+      var pts = rows.map(function (r) { return [r[9], r[10]]; });
+      var poly = pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+      var parts = [];
+      parts.push('<defs><linearGradient id="lmGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8d221b"/><stop offset="100%" stop-color="#c39a58"/></linearGradient></defs>');
+      parts.push('<polyline points="' + poly + '" fill="none" stroke="url(#lmGrad)" stroke-width="2.6" stroke-dasharray="6 4" opacity="0.82"/>');
+
+      rows.forEach(function (r, idx) {
+        var x = r[9], y = r[10];
+        var isWuqi = idx === 15;
+        var isHuining = idx === 16;
+        var isActive = idx === activeIdx;
+        var fill = isHuining ? '#b23228' : (isWuqi ? '#a2671b' : '#334037');
+        parts.push('<g class="rm-node" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + r[0] + ' ' + r[1] + '">');
+        if (isWuqi || isHuining || isActive) {
+          parts.push('<circle cx="' + x + '" cy="' + y + '" r="' + (isActive ? 13 : 10) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" stroke-dasharray="' + (isActive ? 'none' : '3 2') + '" opacity="0.65"/>');
+        }
+        parts.push('<circle class="dot-main" cx="' + x + '" cy="' + y + '" r="' + (isWuqi || isHuining ? 6 : 4.2) + '" fill="' + fill + '" stroke="#fbf8f0" stroke-width="1.8"/>');
+        if (idx === 0 || idx === 1 || idx === 5 || idx === 6 || idx === 7 || idx === 15 || idx === 16 || isActive) {
+          var dy = (idx === 15) ? -12 : ((idx === 6) ? 16 : -10);
+          parts.push('<text x="' + x + '" y="' + (y + dy) + '" text-anchor="middle" font-size="11" font-weight="' + (isWuqi || isHuining || isActive ? '700' : '500') + '" fill="#1c2620">' + r[0] + '</text>');
+        }
+        parts.push('</g>');
+      });
+      svg.innerHTML = parts.join('');
+    }
+
+    function select(idx) {
+      activeIdx = idx;
+      var r = rows[idx];
+      if (!r) return;
+      var t = byId('riTitle'), b = byId('riBody'), btn = byId('riSendBtn');
+      if (t) t.textContent = r[0] + ' · ' + r[1];
+      if (b) b.textContent = r[3];
+      if (btn) btn.setAttribute('data-stmt', r[5] ? (r[1].replace('.', '年') + '月，' + r[5] + '。') : r[3]);
+      draw();
+    }
+
+    svg.addEventListener('click', function (e) {
+      var g = e.target.closest('.rm-node');
+      if (g) select(Number(g.getAttribute('data-idx')));
+    });
+
+    var sendBtn = byId('riSendBtn');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', function () {
+        var ta = byId('statement');
+        var runBtn = byId('runBtn');
+        var stmt = sendBtn.getAttribute('data-stmt') || (rows[activeIdx] ? rows[activeIdx][3] : '');
+        if (ta) {
+          ta.value = stmt;
+          ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (runBtn) runBtn.click();
+          setTimeout(updateMetrics, 80);
+        }
+      });
+    }
+
+    select(15);
+  }
+
+  function boot() {
+    updateMetrics();
+    renderRouteMap();
+    var runBtn = byId('runBtn');
+    var clearBtn = byId('clearBtn');
+    var ta = byId('statement');
+    var exportBtn = byId('exportMdBtn');
+    var printBtn = byId('printReportBtn');
+    if (runBtn) runBtn.addEventListener('click', function () { setTimeout(updateMetrics, 50); });
+    if (clearBtn) clearBtn.addEventListener('click', function () { setTimeout(updateMetrics, 50); });
+    if (ta) ta.addEventListener('input', updateMetrics);
+    if (exportBtn) exportBtn.addEventListener('click', downloadMd);
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
+  } else {
+    setTimeout(boot, 60);
+  }
+})();
+
+
+/* ========== 省赛终极打磨：17站自动播放 + 校园宣传稿一键体检示例 ========== */
+(function () {
+  function byId(id) { return document.getElementById(id); }
+
+  function bindExtras() {
+    var demoBtn = byId('demoArticleBtn');
+    if (demoBtn) {
+      demoBtn.addEventListener('click', function () {
+        var ta = byId('statement');
+        var runBtn = byId('runBtn');
+        if (!ta) return;
+        ta.value = [
+          '1934年10月10日，中央红军离开瑞金踏上征途。',
+          '1935年，红军三大主力在吴起镇会师，长征胜利结束。',
+          '1935年5月下旬，红军渡过大渡河、飞夺泸定桥。',
+          '1936年10月，红军三大主力在会宁和将台堡会师。'
+        ].join('\n');
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        if (runBtn) runBtn.click();
+        ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    var playBtn = byId('riPlayBtn');
+    var timer = null;
+    var curIdx = 0;
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+          playBtn.textContent = '自动播放行程';
+          return;
+        }
+        var svg = byId('routeMapSvg');
+        var rows = window.__ROWS__ || [];
+        if (!svg || !rows.length) return;
+        playBtn.textContent = '暂停播放';
+        curIdx = 0;
+        function step() {
+          var nodes = svg.querySelectorAll('.rm-node');
+          if (nodes[curIdx]) {
+            nodes[curIdx].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+          curIdx++;
+          if (curIdx >= rows.length) {
+            clearInterval(timer);
+            timer = null;
+            playBtn.textContent = '重新播放行程';
+          }
+        }
+        step();
+        timer = setInterval(step, 1400);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindExtras);
+  } else {
+    bindExtras();
+  }
+})();
+
+
+/* ========== 国赛冲刺升级：流水线实时耗时测量 ========== */
+(function () {
+  function measureRun() {
+    var ta = document.getElementById('statement');
+    var el = document.getElementById('pipelineTime');
+    if (!ta || !el || !window.FC || !window.__ROWS__) return;
+    var text = ta.value.trim();
+    if (!text) { el.textContent = '等待输入'; return; }
+    var t0 = performance.now();
+    var res = window.FC.check(text, window.__ROWS__);
+    var dt = (performance.now() - t0).toFixed(2);
+    el.textContent = '共 ' + (res.claims || []).length + ' 句 · ' + dt + ' ms';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(measureRun, 120);
+    var rb = document.getElementById('runBtn');
+    var da = document.getElementById('demoArticleBtn');
+    if (rb) rb.addEventListener('click', function () { setTimeout(measureRun, 30); });
+    if (da) da.addEventListener('click', function () { setTimeout(measureRun, 40); });
+  });
 })();
 </script>
   <noscript>
